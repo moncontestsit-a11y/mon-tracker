@@ -28,7 +28,7 @@
     <!-- Header -->
     <header class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">MON</div>
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">MON</div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl font-bold text-slate-900">MON Competitions Master Tracker (2026–2027)</h1>
@@ -60,22 +60,22 @@
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-slate-800">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Competitions</p>
         <p id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-2">0</p>
         <p class="text-xs text-slate-500 mt-1">2026–2027 cycle tracks</p>
       </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-emerald-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open / Closing Soon</p>
         <p id="kpiOpen" class="text-3xl font-bold text-emerald-600 mt-2">0</p>
         <p id="kpiOpenSub" class="text-xs text-slate-500 mt-1">0 open · 0 closing soon</p>
       </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-indigo-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</p>
         <p id="kpiExams30" class="text-3xl font-bold text-indigo-600 mt-2">0</p>
         <p class="text-xs text-slate-500 mt-1">Dec 22, 2026 – Jan 21, 2027</p>
       </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-amber-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Email / Call</p>
         <p id="kpiPending" class="text-3xl font-bold text-amber-600 mt-2">0</p>
         <p class="text-xs text-slate-500 mt-1">Scheduled reminder dates</p>
@@ -84,7 +84,7 @@
 
     <!-- Tabs -->
     <nav class="flex flex-wrap gap-2">
-      <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white">Tracker</button>
+      <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm">Tracker</button>
       <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders Queue</button>
       <button data-tab="fees" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Fees Comparison</button>
     </nav>
@@ -116,26 +116,61 @@
 
   <!-- Slide-over Exam Brief & Details Drawer -->
   <div id="drawer" class="fixed inset-0 z-40 hidden">
-    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
-    <aside class="absolute right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl p-6 overflow-y-auto space-y-5">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-2xl bg-slate-50 shadow-2xl p-6 overflow-y-auto space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start justify-between gap-4">
         <div>
-          <p id="drawerCategory" class="text-xs font-semibold uppercase tracking-wider text-indigo-600"></p>
-          <h2 id="drawerTitle" class="text-xl font-bold text-slate-900 mt-1"></h2>
+          <span id="drawerCategory" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+          <h2 id="drawerTitle" class="text-xl font-bold text-slate-900 mt-2"></h2>
         </div>
-        <button id="closeDrawer" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50">✕</button>
+        <button id="closeDrawer" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50">✕</button>
       </div>
 
-      <div id="drawerMeta" class="grid grid-cols-2 gap-3 text-sm"></div>
-
-      <div class="space-y-2">
+      <!-- Google Calendar & Quick Actions -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Exam Brief & Details</h3>
-          <button id="copyBriefBtn" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">
-            Copy Brief
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Calendar & Team Actions</h3>
+          <span class="text-xs text-emerald-700 font-medium">1-Click Sync</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a id="gcalExamLink" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            📅 + Exam to Google Calendar
+          </a>
+          <a id="gcalCutoffLink" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+            ⏰ + Cutoff to GCal
+          </a>
+          <button id="icsBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+            ⬇ Download .ICS (All Dates)
+          </button>
+          <button id="copyBriefBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+            📋 Copy Brief
+          </button>
+          <button id="copyOpsBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+            💬 Copy Ops Summary
           </button>
         </div>
-        <pre id="drawerBrief" class="whitespace-pre-wrap font-sans text-sm leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800"></pre>
+      </div>
+
+      <!-- Exam Details (EN) Color Cards -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Exam Details (EN)</h3>
+        <div id="drawerCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"></div>
+        <div id="drawerReminders" class="grid grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Future Track Pill -->
+      <div id="futureTrackBox" class="hidden bg-violet-50 border border-violet-200 rounded-2xl p-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Future Track (MON 2027 Calendar)</p>
+        <p id="futureTrackText" class="text-sm font-semibold text-violet-950 mt-1"></p>
+      </div>
+
+      <!-- Content Brief for Writer -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Exam Brief & Details</h3>
+          <span class="text-xs text-slate-400">Content Brief for Writer</span>
+        </div>
+        <div id="drawerBrief" class="text-sm leading-relaxed text-slate-700 space-y-2.5"></div>
       </div>
     </aside>
   </div>
@@ -168,12 +203,61 @@
 
     let rows = [];
     let activeTab = 'tracker';
+    let currentRow = null;
 
     document.getElementById('roleBadge').textContent = isAdmin ? 'Admin View' : 'Team View';
     document.getElementById('roleBadge').className = isAdmin
-      ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800'
+      ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200'
       : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700';
     if (isAdmin) document.getElementById('apiBtn').classList.remove('hidden');
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function toGCalDate(dateStr) {
+      const clean = String(dateStr || '').replace(/[^0-9]/g, '');
+      return clean.length === 8 ? clean : '';
+    }
+
+    function nextDayYmd(dateStr) {
+      const d = new Date(`${dateStr}T00:00:00Z`);
+      if (Number.isNaN(d.getTime())) return '';
+      d.setUTCDate(d.getUTCDate() + 1);
+      return d.toISOString().slice(0, 10).replace(/-/g, '');
+    }
+
+    function buildGCalUrl(title, dateStr, details, location) {
+      const start = toGCalDate(dateStr);
+      const end = nextDayYmd(dateStr);
+      if (!start || !end) return '#';
+      const u = new URL('https://calendar.google.com/calendar/render');
+      u.searchParams.set('action', 'TEMPLATE');
+      u.searchParams.set('text', title);
+      u.searchParams.set('dates', `${start}/${end}`);
+      u.searchParams.set('details', details);
+      if (location) u.searchParams.set('location', location);
+      return u.toString();
+    }
+
+    function statusBadge(status) {
+      const s = (status || '').toLowerCase();
+      if (s.includes('open')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (s.includes('clos')) return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function reminderPill(dateStr) {
+      if (!dateStr) return '<span class="text-slate-400">—</span>';
+      const d = new Date(`${dateStr}T00:00:00Z`);
+      const diffDays = Math.round((d - REF_DATE) / 86400000);
+      let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+      let tag = '';
+      if (diffDays < 0) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; tag = ' · Due'; }
+      else if (diffDays <= 7) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; tag = ' · Soon'; }
+      else { cls = 'bg-sky-50 text-sky-700 border-sky-200'; }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(dateStr)}${tag}</span>`;
+    }
 
     function getApiUrl() {
       return localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
@@ -211,12 +295,10 @@
         rows = cached.rows;
         renderAll(`Cached (${cached.updatedAt || ''})`, false);
       }
-
       if (!apiUrl || apiUrl.includes('YOUR_DEPLOYMENT_ID')) {
         document.getElementById('syncMeta').textContent = isAdmin ? 'Set Apps Script /exec URL in API URL' : 'Awaiting admin API configuration';
         return;
       }
-
       try {
         const endpoint = force ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}nocache=1` : apiUrl;
         const res = await fetch(endpoint, { cache: 'no-store' });
@@ -237,7 +319,7 @@
         const el = document.getElementById(id);
         const current = el.value;
         const vals = [...new Set(rows.map(r => r[key]).filter(Boolean))].sort();
-        el.innerHTML = `<option value="">${label}: All</option>` + vals.map(v => `<option value="${v}">${v}</option>`).join('');
+        el.innerHTML = `<option value="">${label}: All</option>` + vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
         el.value = current;
       };
       fill('categoryFilter', 'category', 'Category');
@@ -254,10 +336,7 @@
         if (cat && r.category !== cat) return false;
         if (st && r.status !== st) return false;
         if (el && r.eligibility !== el) return false;
-        if (q) {
-          const hay = `${r.name} ${r.category} ${r.eligibility} ${r.format} ${r.brief}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${r.name} ${r.category} ${r.eligibility} ${r.format} ${r.brief}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -267,7 +346,7 @@
       const closingCnt = rows.filter(r => r.status.toLowerCase() === 'closing soon').length;
       const exams30 = rows.filter(r => {
         if (!r.examDate) return false;
-        const d = new Date(r.examDate + 'T00:00:00Z');
+        const d = new Date(`${r.examDate}T00:00:00Z`);
         return d >= REF_DATE && d <= DAY_30;
       }).length;
       const pendingTasks = rows.reduce((sum, r) => sum + [r.emailDate, r.call1Date, r.call2Date].filter(Boolean).length, 0);
@@ -291,15 +370,21 @@
           <th class="px-4 py-3">Email (Auto)</th>
           <th class="px-4 py-3">1st Call</th>
           <th class="px-4 py-3">2nd Call</th>
+          <th class="px-4 py-3 text-right">Calendar</th>
         </tr>`;
-        tbody.innerHTML = list.map(r => `
-          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
-            <td class="px-4 py-3">${r.examDate || '—'}</td>
-            <td class="px-4 py-3">${r.emailDate || '—'}</td>
-            <td class="px-4 py-3">${r.call1Date || '—'}</td>
-            <td class="px-4 py-3">${r.call2Date || '—'}</td>
-          </tr>`).join('');
+        tbody.innerHTML = list.map(r => {
+          const gcal = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, `Eligibility: ${r.eligibility}\nFormat: ${r.format}`, r.venue || r.format);
+          return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(r.examDate || '—')}</td>
+            <td class="px-4 py-3">${reminderPill(r.emailDate)}</td>
+            <td class="px-4 py-3">${reminderPill(r.call1Date)}</td>
+            <td class="px-4 py-3">${reminderPill(r.call2Date)}</td>
+            <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
+              ${r.examDate ? `<a href="${gcal}" target="_blank" rel="noopener" class="inline-flex px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">+ GCal</a>` : '—'}
+            </td>
+          </tr>`;
+        }).join('');
       } else if (activeTab === 'fees') {
         thead.innerHTML = `<tr>
           <th class="px-4 py-3">Competition</th>
@@ -310,11 +395,11 @@
         </tr>`;
         tbody.innerHTML = list.map(r => `
           <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
-            <td class="px-4 py-3">${r.fee26MM}</td>
-            <td class="px-4 py-3">${r.fee27MM}</td>
-            <td class="px-4 py-3">${r.fee26AS}</td>
-            <td class="px-4 py-3 font-medium text-indigo-700">${r.fee27AS}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="px-4 py-3">${escapeHtml(r.fee26MM)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(r.fee27MM)}</span></td>
+            <td class="px-4 py-3">${escapeHtml(r.fee26AS)}</td>
+            <td class="px-4 py-3 font-semibold text-indigo-700">${escapeHtml(r.fee27AS)}</td>
           </tr>`).join('');
       } else {
         thead.innerHTML = `<tr>
@@ -327,12 +412,12 @@
         </tr>`;
         tbody.innerHTML = list.map(r => `
           <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
-            <td class="px-4 py-3">${r.category}</td>
-            <td class="px-4 py-3">${r.eligibility}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${r.status || '—'}</span></td>
-            <td class="px-4 py-3">${r.examDate || '—'}</td>
-            <td class="px-4 py-3 text-xs text-indigo-600 font-medium">${r.brief ? 'View Brief →' : 'Details →'}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="px-4 py-3">${escapeHtml(r.category)}</td>
+            <td class="px-4 py-3">${escapeHtml(r.eligibility)}</td>
+            <td class="px-4 py-3"><span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
+            <td class="px-4 py-3">${escapeHtml(r.examDate || '—')}</td>
+            <td class="px-4 py-3 text-xs text-indigo-600 font-semibold">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
           </tr>`).join('');
       }
     }
@@ -340,34 +425,94 @@
     function openDrawer(id) {
       const r = rows.find(x => x.id === id);
       if (!r) return;
-      document.getElementById('drawerCategory').textContent = `${r.category} • ${r.eligibility}`;
+      currentRow = r;
+
+      document.getElementById('drawerCategory').textContent = `${r.category || 'Olympiad'} • ${r.eligibility || 'All'}`;
       document.getElementById('drawerTitle').textContent = r.name;
-      document.getElementById('drawerMeta').innerHTML = `
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Status</span><b>${r.status || '—'}</b></div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Exam Date</span><b>${r.examDate || '—'}</b></div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Format / Venue</span><b>${r.format || '—'}${r.venue ? ' — ' + r.venue : ''}</b></div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Organizer Cutoff</span><b>${r.cutoff || '—'}</b></div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">2026 / 2027 MMK</span><b>${r.fee26MM} / ${r.fee27MM}</b></div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">2027 ASEEDER Fee</span><b>${r.fee27AS}</b></div>
+
+      // Google Calendar links
+      const examLink = document.getElementById('gcalExamLink');
+      const cutoffLink = document.getElementById('gcalCutoffLink');
+      examLink.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, `Category: ${r.category}\nEligibility: ${r.eligibility}\nFormat: ${r.format}`, r.venue || r.format);
+      examLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.examDate));
+
+      cutoffLink.href = buildGCalUrl(`MON Cutoff: ${r.name}`, r.cutoff, `Organizer submission cutoff for ${r.name}`, r.venue || r.format);
+      cutoffLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.cutoff));
+
+      // Color-coded Exam Details Cards
+      document.getElementById('drawerCards').innerHTML = `
+        <div class="rounded-xl p-3 bg-indigo-50/70 border border-indigo-200">
+          <span class="text-[11px] font-semibold uppercase text-indigo-700 block">Exam Date</span>
+          <b class="text-slate-900">${escapeHtml(r.examDate || 'TBA')}</b>
+          <span class="text-xs text-slate-600 block mt-0.5">${escapeHtml(r.format || '—')}</span>
+        </div>
+        <div class="rounded-xl p-3 bg-amber-50/70 border border-amber-200">
+          <span class="text-[11px] font-semibold uppercase text-amber-800 block">Cutoff & Status</span>
+          <b class="text-slate-900">${escapeHtml(r.cutoff || '—')}</b>
+          <span class="text-xs text-slate-600 block mt-0.5">${escapeHtml(r.status || '—')}</span>
+        </div>
+        <div class="rounded-xl p-3 bg-emerald-50/70 border border-emerald-200">
+          <span class="text-[11px] font-semibold uppercase text-emerald-800 block">Fees (MMK / ASEEDER)</span>
+          <b class="text-slate-900">${escapeHtml(r.fee27MM)}</b>
+          <span class="text-xs text-slate-600 block mt-0.5">2026: ${escapeHtml(r.fee26MM)} · ${escapeHtml(r.fee27AS)}</span>
+        </div>
       `;
 
-      const englishDetails = [
-        `Competition: ${r.name}`,
-        `Category: ${r.category || 'N/A'} | Eligibility: ${r.eligibility || 'N/A'}`,
-        `Format / Venue: ${r.format || 'N/A'}${r.venue ? ` (${r.venue})` : ''}`,
-        `Registration Window: ${r.regStart || 'N/A'} → ${r.regEnd || 'N/A'}`,
-        `Organizer Cutoff: ${r.cutoff || 'N/A'} | Exam Date: ${r.examDate || 'N/A'}`,
-        `Reminders: Email ${r.emailDate || '—'} | Call 1 ${r.call1Date || '—'} | Call 2 ${r.call2Date || '—'}`,
-        `Fees: 2026 MMK ${r.fee26MM} | 2027 MMK ${r.fee27MM} | 2027 ASEEDER ${r.fee27AS}`,
-        r.remark ? `Future Track / Remark: ${r.remark}` : ''
-      ].filter(Boolean).join('\n');
+      document.getElementById('drawerReminders').innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Email (Auto)</span><b>${escapeHtml(r.emailDate || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">1st Call</span><b>${escapeHtml(r.call1Date || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">2nd Call</span><b>${escapeHtml(r.call2Date || '—')}</b></div>
+      `;
 
-      const combinedBrief = r.brief
-        ? `${r.brief}\n\n--- Exam Details (EN) ---\n${englishDetails}`
-        : englishDetails;
+      // Future Track Box
+      const ftBox = document.getElementById('futureTrackBox');
+      if (r.remark) {
+        ftBox.classList.remove('hidden');
+        document.getElementById('futureTrackText').textContent = r.remark;
+      } else {
+        ftBox.classList.add('hidden');
+      }
 
-      document.getElementById('drawerBrief').textContent = combinedBrief;
+      // Structured Writer Brief (no raw <pre> dump)
+      const paragraphs = (r.brief || 'No writer brief available yet.')
+        .split(/\n{2,}/)
+        .map(p => `<p class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 whitespace-pre-line">${escapeHtml(p.trim())}</p>`)
+        .join('');
+      document.getElementById('drawerBrief').innerHTML = paragraphs;
+
       document.getElementById('drawer').classList.remove('hidden');
+    }
+
+    function downloadIcs(r) {
+      const events = [
+        { date: r.emailDate, label: `MON Email Reminder: ${r.name}` },
+        { date: r.call1Date, label: `MON 1st Call: ${r.name}` },
+        { date: r.call2Date, label: `MON 2nd Call: ${r.name}` },
+        { date: r.cutoff, label: `MON Cutoff: ${r.name}` },
+        { date: r.examDate, label: `MON Exam: ${r.name}` }
+      ].filter(e => toGCalDate(e.date));
+
+      if (!events.length) return;
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//MON//Competitions Tracker//EN',
+        ...events.flatMap((e, idx) => [
+          'BEGIN:VEVENT',
+          `UID:mon-${r.id}-${idx}@mon-tracker`,
+          `DTSTART;VALUE=DATE:${toGCalDate(e.date)}`,
+          `DTEND;VALUE=DATE:${nextDayYmd(e.date)}`,
+          `SUMMARY:${e.label}`,
+          `LOCATION:${r.venue || r.format || 'MON'}`,
+          'END:VEVENT'
+        ]),
+        'END:VCALENDAR'
+      ];
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(r.name || 'exam').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
+      a.click();
     }
 
     function renderAll(metaText, isLive) {
@@ -386,7 +531,7 @@
         activeTab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
           b.className = b === btn
-            ? 'tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white'
+            ? 'tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm'
             : 'tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200';
         });
         renderTable();
@@ -401,12 +546,28 @@
     document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
     document.getElementById('closeDrawer').addEventListener('click', () => document.getElementById('drawer').classList.add('hidden'));
     document.getElementById('drawerBackdrop').addEventListener('click', () => document.getElementById('drawer').classList.add('hidden'));
+    document.getElementById('icsBtn').addEventListener('click', () => currentRow && downloadIcs(currentRow));
 
     document.getElementById('copyBriefBtn').addEventListener('click', async () => {
-      const text = document.getElementById('drawerBrief').textContent;
-      await navigator.clipboard.writeText(text);
+      if (!currentRow) return;
+      await navigator.clipboard.writeText(currentRow.brief || currentRow.name);
       document.getElementById('copyBriefBtn').textContent = 'Copied ✓';
-      setTimeout(() => (document.getElementById('copyBriefBtn').textContent = 'Copy Brief'), 1500);
+      setTimeout(() => (document.getElementById('copyBriefBtn').textContent = '📋 Copy Brief'), 1500);
+    });
+
+    document.getElementById('copyOpsBtn').addEventListener('click', async () => {
+      if (!currentRow) return;
+      const r = currentRow;
+      const msg = [
+        `*${r.name}* (${r.category} | ${r.eligibility})`,
+        `Exam: ${r.examDate || 'TBA'} (${r.format || '—'})`,
+        `Cutoff: ${r.cutoff || '—'} | Status: ${r.status || '—'}`,
+        `Reminders: Email ${r.emailDate || '—'} / Call1 ${r.call1Date || '—'} / Call2 ${r.call2Date || '—'}`,
+        `Fees: 2027 MMK ${r.fee27MM} | ASEEDER ${r.fee27AS}`
+      ].join('\n');
+      await navigator.clipboard.writeText(msg);
+      document.getElementById('copyOpsBtn').textContent = 'Copied ✓';
+      setTimeout(() => (document.getElementById('copyOpsBtn').textContent = '💬 Copy Ops Summary'), 1500);
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
@@ -424,7 +585,6 @@
       a.click();
     });
 
-    // Admin Modal Controls
     document.getElementById('apiBtn').addEventListener('click', () => {
       document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEY) || '';
       document.getElementById('apiModal').classList.remove('hidden');
