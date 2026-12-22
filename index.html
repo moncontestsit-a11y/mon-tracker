@@ -476,8 +476,12 @@
 
       const examLink = document.getElementById('gcalExamLink');
       const cutoffLink = document.getElementById('gcalCutoffLink');
+      const hasExamDate = Boolean(toGCalDate(r.examDate));
+      const hasCutoffDate = Boolean(toGCalDate(r.cutoff));
+
       examLink.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
-      examLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.examDate));
+      examLink.classList.toggle('opacity-40', !hasExamDate);
+      examLink.classList.toggle('pointer-events-none', !hasExamDate);
 
       cutoffLink.href = buildGCalUrl(
         `MON Organizer Submission Cutoff: ${r.name}`,
@@ -485,7 +489,8 @@
         buildCalDetails(r),
         r.venue || r.format
       );
-      cutoffLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.cutoff));
+      cutoffLink.classList.toggle('opacity-40', !hasCutoffDate);
+      cutoffLink.classList.toggle('pointer-events-none', !hasCutoffDate);
 
       document.getElementById('drawerCards').innerHTML = `
         <div class="rounded-xl p-3 bg-indigo-50/70 border border-indigo-200">
