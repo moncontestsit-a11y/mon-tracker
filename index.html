@@ -40,7 +40,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">
-            Myanmar Olympiads Network • Ref: Dec 22, 2026 • <span id="syncMeta">Syncing...</span>
+            Myanmar Olympiads Network • Ref: 22 December 2026 • <span id="syncMeta">Syncing...</span>
           </p>
         </div>
       </div>
@@ -73,7 +73,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-indigo-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</p>
         <p id="kpiExams30" class="text-3xl font-bold text-indigo-600 mt-2">0</p>
-        <p class="text-xs text-slate-500 mt-1">Dec 22, 2026 – Jan 21, 2027</p>
+        <p class="text-xs text-slate-500 mt-1">22 December 2026 – 21 January 2027</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-amber-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Email / Call</p>
@@ -179,7 +179,7 @@
   <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
       <h2 class="text-lg font-bold text-slate-900">Admin — Apps Script API Settings</h2>
-      <p class="text-xs text-slate-500">Enter the deployed Apps Script Web App <code>/exec</code> URL.</p>
+      <p class="text-xs text-slate-500">Enter the deployed Apps Script Web App <code>/exec</code> URL. Also update <code>DEFAULT_API_URL</code> in <code>index.html</code> so all browsers share it.</p>
       <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
       <div class="flex items-center justify-between pt-2">
         <button id="clearCacheBtn" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Clear Local Cache</button>
@@ -192,11 +192,16 @@
   </div>
 
   <script>
+    // Replace YOUR_DEPLOYMENT_ID with your deployed Apps Script /exec URL so every browser loads live data automatically
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
     const STORAGE_KEY = 'mon_tracker_api_url_v1';
     const CACHE_KEY = 'mon_tracker_cache_v1';
     const REF_DATE = new Date('2026-12-22T00:00:00Z');
     const DAY_30 = new Date('2027-01-21T23:59:59Z');
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
 
     const params = new URLSearchParams(window.location.search);
     const isAdmin = params.get('admin') === '1' || window.location.hash === '#admin';
@@ -215,26 +220,46 @@
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
+    function parseIsoDate(dateStr) {
+      if (!dateStr) return null;
+      const m = String(dateStr).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (!m) return null;
+      const year = Number(m[1]);
+      const month = Number(m[2]);
+      const day = Number(m[3]);
+      const d = new Date(Date.UTC(year, month - 1, day));
+      if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
+      return { year, month, day, date: d };
+    }
+
+    function formatDateDMY(dateStr) {
+      if (!dateStr) return '';
+      const p = parseIsoDate(dateStr);
+      if (!p) return String(dateStr);
+      return `${p.day} ${MONTHS[p.month - 1]} ${p.year}`;
+    }
+
     function toGCalDate(dateStr) {
-      const clean = String(dateStr || '').replace(/[^0-9]/g, '');
-      return clean.length === 8 ? clean : '';
+      const p = parseIsoDate(dateStr);
+      if (!p) return '';
+      return `${p.year}${String(p.month).padStart(2, '0')}${String(p.day).padStart(2, '0')}`;
     }
 
     function nextDayYmd(dateStr) {
-      const d = new Date(`${dateStr}T00:00:00Z`);
-      if (Number.isNaN(d.getTime())) return '';
-      d.setUTCDate(d.getUTCDate() + 1);
-      return d.toISOString().slice(0, 10).replace(/-/g, '');
+      const p = parseIsoDate(dateStr);
+      if (!p) return '';
+      const d = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
+      return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
     }
 
     function buildCalDetails(r) {
       return [
-        `Exam Date: ${r.examDate || 'TBA'}`,
+        `Exam Date: ${formatDateDMY(r.examDate) || 'TBA'}`,
         `Eligibility: ${r.eligibility || '—'}`,
-        `Registration Opens: ${r.regStart || '—'}`,
-        `Registration Closes: ${r.regEnd || '—'}`,
-        `Submission Deadline: ${r.cutoff || '—'}`,
-        `Reminder Email Date: ${r.emailDate || '—'}`,
+        `Registration Opens: ${formatDateDMY(r.regStart) || '—'}`,
+        `Registration Closes: ${formatDateDMY(r.regEnd) || '—'}`,
+        `Organizer Submission Cutoff (School/Team Final Deadline): ${formatDateDMY(r.cutoff) || '—'}`,
+        `Reminder Email Date: ${formatDateDMY(r.emailDate) || '—'}`,
         `2027 Fee (Myanmar): ${r.fee27MM || 'Pending'}`,
         `Next Step / Track: ${r.remark || '—'}`,
         '',
@@ -265,18 +290,22 @@
 
     function reminderPill(dateStr) {
       if (!dateStr) return '<span class="text-slate-400">—</span>';
-      const d = new Date(`${dateStr}T00:00:00Z`);
-      const diffDays = Math.round((d - REF_DATE) / 86400000);
+      const p = parseIsoDate(dateStr);
+      const label = formatDateDMY(dateStr);
+      if (!p) return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${escapeHtml(label)}</span>`;
+      const diffDays = Math.round((p.date - REF_DATE) / 86400000);
       let cls = 'bg-slate-100 text-slate-700 border-slate-200';
       let tag = '';
       if (diffDays < 0) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; tag = ' · Due'; }
       else if (diffDays <= 7) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; tag = ' · Soon'; }
       else { cls = 'bg-sky-50 text-sky-700 border-sky-200'; }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(dateStr)}${tag}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(label)}${tag}</span>`;
     }
 
     function getApiUrl() {
-      return localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
+      const saved = (localStorage.getItem(STORAGE_KEY) || '').trim();
+      if (saved && !saved.includes('YOUR_DEPLOYMENT_ID')) return saved;
+      return DEFAULT_API_URL;
     }
 
     function mapRow(r, i) {
@@ -361,9 +390,8 @@
       const openCnt = rows.filter(r => r.status.toLowerCase() === 'open').length;
       const closingCnt = rows.filter(r => r.status.toLowerCase() === 'closing soon').length;
       const exams30 = rows.filter(r => {
-        if (!r.examDate) return false;
-        const d = new Date(`${r.examDate}T00:00:00Z`);
-        return d >= REF_DATE && d <= DAY_30;
+        const p = parseIsoDate(r.examDate);
+        return p && p.date >= REF_DATE && p.date <= DAY_30;
       }).length;
       const pendingTasks = rows.reduce((sum, r) => sum + [r.emailDate, r.call1Date, r.call2Date].filter(Boolean).length, 0);
 
@@ -392,7 +420,7 @@
           const gcal = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
           return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
-            <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(r.examDate || '—')}</td>
+            <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
             <td class="px-4 py-3">${reminderPill(r.emailDate)}</td>
             <td class="px-4 py-3">${reminderPill(r.call1Date)}</td>
             <td class="px-4 py-3">${reminderPill(r.call2Date)}</td>
@@ -432,7 +460,7 @@
             <td class="px-4 py-3">${escapeHtml(r.category)}</td>
             <td class="px-4 py-3">${escapeHtml(r.eligibility)}</td>
             <td class="px-4 py-3"><span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
-            <td class="px-4 py-3">${escapeHtml(r.examDate || '—')}</td>
+            <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
             <td class="px-4 py-3 text-xs text-indigo-600 font-semibold">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
           </tr>`).join('');
       }
@@ -451,19 +479,24 @@
       examLink.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
       examLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.examDate));
 
-      cutoffLink.href = buildGCalUrl(`MON Cutoff: ${r.name}`, r.cutoff, buildCalDetails(r), r.venue || r.format);
+      cutoffLink.href = buildGCalUrl(
+        `MON Organizer Submission Cutoff: ${r.name}`,
+        r.cutoff,
+        buildCalDetails(r),
+        r.venue || r.format
+      );
       cutoffLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.cutoff));
 
       document.getElementById('drawerCards').innerHTML = `
         <div class="rounded-xl p-3 bg-indigo-50/70 border border-indigo-200">
           <span class="text-[11px] font-semibold uppercase text-indigo-700 block">Exam Date</span>
-          <b class="text-slate-900">${escapeHtml(r.examDate || 'TBA')}</b>
+          <b class="text-slate-900">${escapeHtml(formatDateDMY(r.examDate) || 'TBA')}</b>
           <span class="text-xs text-slate-600 block mt-0.5">${escapeHtml(r.format || '—')}</span>
         </div>
         <div class="rounded-xl p-3 bg-amber-50/70 border border-amber-200">
-          <span class="text-[11px] font-semibold uppercase text-amber-800 block">Cutoff & Status</span>
-          <b class="text-slate-900">${escapeHtml(r.cutoff || '—')}</b>
-          <span class="text-xs text-slate-600 block mt-0.5">${escapeHtml(r.status || '—')}</span>
+          <span class="text-[11px] font-semibold uppercase text-amber-800 block">Organizer Submission Cutoff</span>
+          <b class="text-slate-900">${escapeHtml(formatDateDMY(r.cutoff) || '—')}</b>
+          <span class="text-xs text-slate-600 block mt-0.5">Final team deadline · ${escapeHtml(r.status || '—')}</span>
         </div>
         <div class="rounded-xl p-3 bg-emerald-50/70 border border-emerald-200">
           <span class="text-[11px] font-semibold uppercase text-emerald-800 block">2027 Fee (Myanmar)</span>
@@ -473,8 +506,8 @@
       `;
 
       document.getElementById('drawerReminders').innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Registration</span><b>${escapeHtml(r.regStart || '—')} → ${escapeHtml(r.regEnd || '—')}</b></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Reminder Email</span><b>${escapeHtml(r.emailDate || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Registration</span><b>${escapeHtml(formatDateDMY(r.regStart) || '—')} → ${escapeHtml(formatDateDMY(r.regEnd) || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Reminder Email</span><b>${escapeHtml(formatDateDMY(r.emailDate) || '—')}</b></div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Eligibility</span><b>${escapeHtml(r.eligibility || '—')}</b></div>
       `;
 
@@ -501,7 +534,7 @@
         { date: r.emailDate, label: `MON Email Reminder: ${r.name}` },
         { date: r.call1Date, label: `MON 1st Call: ${r.name}` },
         { date: r.call2Date, label: `MON 2nd Call: ${r.name}` },
-        { date: r.cutoff, label: `MON Cutoff: ${r.name}` },
+        { date: r.cutoff, label: `MON Organizer Submission Cutoff: ${r.name}` },
         { date: r.examDate, label: `MON Exam: ${r.name}` }
       ].filter(e => toGCalDate(e.date));
 
@@ -574,9 +607,9 @@
       const r = currentRow;
       const msg = [
         `*${r.name}* (${r.eligibility || '—'})`,
-        `Exam: ${r.examDate || 'TBA'} (${r.format || '—'})`,
-        `Reg: ${r.regStart || '—'} → ${r.regEnd || '—'}`,
-        `Cutoff: ${r.cutoff || '—'} | Email: ${r.emailDate || '—'}`,
+        `Exam: ${formatDateDMY(r.examDate) || 'TBA'} (${r.format || '—'})`,
+        `Reg: ${formatDateDMY(r.regStart) || '—'} → ${formatDateDMY(r.regEnd) || '—'}`,
+        `Organizer Submission Cutoff: ${formatDateDMY(r.cutoff) || '—'} | Email: ${formatDateDMY(r.emailDate) || '—'}`,
         `2027 Fee (Myanmar): ${r.fee27MM}`,
         r.remark ? `Next Track: ${r.remark}` : ''
       ].filter(Boolean).join('\n');
@@ -587,11 +620,22 @@
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const list = getFilteredRows();
-      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Reg Start','Reg End','Cutoff','Email Auto','2027 Myanmar','2027 ASEEDER'];
+      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Reg Start','Reg End','Organizer Submission Cutoff','Email Auto','2027 Myanmar','2027 ASEEDER'];
       const csv = [
         headers.join(','),
-        ...list.map(r => [r.category,r.name,r.eligibility,r.status,r.examDate,r.regStart,r.regEnd,r.cutoff,r.emailDate,r.fee27MM,r.fee27AS]
-          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        ...list.map(r => [
+          r.category,
+          r.name,
+          r.eligibility,
+          r.status,
+          formatDateDMY(r.examDate),
+          formatDateDMY(r.regStart),
+          formatDateDMY(r.regEnd),
+          formatDateDMY(r.cutoff),
+          formatDateDMY(r.emailDate),
+          r.fee27MM,
+          r.fee27AS
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -601,7 +645,7 @@
     });
 
     document.getElementById('apiBtn').addEventListener('click', () => {
-      document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEY) || '';
+      document.getElementById('apiUrlInput').value = getApiUrl();
       document.getElementById('apiModal').classList.remove('hidden');
       document.getElementById('apiModal').classList.add('flex');
     });
@@ -618,6 +662,7 @@
     });
     document.getElementById('clearCacheBtn').addEventListener('click', () => {
       localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
       rows = [];
       loadData(true);
     });
