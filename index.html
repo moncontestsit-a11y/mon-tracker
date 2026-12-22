@@ -227,6 +227,22 @@
       return d.toISOString().slice(0, 10).replace(/-/g, '');
     }
 
+    function buildCalDetails(r) {
+      return [
+        `Exam Date: ${r.examDate || 'TBA'}`,
+        `Eligibility: ${r.eligibility || '—'}`,
+        `Registration Opens: ${r.regStart || '—'}`,
+        `Registration Closes: ${r.regEnd || '—'}`,
+        `Submission Deadline: ${r.cutoff || '—'}`,
+        `Reminder Email Date: ${r.emailDate || '—'}`,
+        `2027 Fee (Myanmar): ${r.fee27MM || 'Pending'}`,
+        `Next Step / Track: ${r.remark || '—'}`,
+        '',
+        'Competition Brief:',
+        r.brief || 'No brief available yet.'
+      ].join('\n');
+    }
+
     function buildGCalUrl(title, dateStr, details, location) {
       const start = toGCalDate(dateStr);
       const end = nextDayYmd(dateStr);
@@ -270,8 +286,8 @@
         name: r['Competition Name'] || '',
         eligibility: r['Eligibility'] || '',
         status: r['Status'] || '',
-        regStart: r['Registration Start (Auto)'] || '',
-        regEnd: r['Registration Deadline (Auto)'] || '',
+        regStart: r['Actual Reg Start (Manual)'] || r['Registration Start (Auto)'] || '',
+        regEnd: r['Actual Reg Deadline (Manual)'] || r['Registration Deadline (Auto)'] || '',
         cutoff: r['Organizer Submission Cutoff'] || '',
         examDate: r['Exam Date'] || '',
         emailDate: r['Exam Info Email (Auto)'] || '',
@@ -373,7 +389,7 @@
           <th class="px-4 py-3 text-right">Calendar</th>
         </tr>`;
         tbody.innerHTML = list.map(r => {
-          const gcal = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, `Eligibility: ${r.eligibility}\nFormat: ${r.format}`, r.venue || r.format);
+          const gcal = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
           return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(r.examDate || '—')}</td>
@@ -430,16 +446,14 @@
       document.getElementById('drawerCategory').textContent = `${r.category || 'Olympiad'} • ${r.eligibility || 'All'}`;
       document.getElementById('drawerTitle').textContent = r.name;
 
-      // Google Calendar links
       const examLink = document.getElementById('gcalExamLink');
       const cutoffLink = document.getElementById('gcalCutoffLink');
-      examLink.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, `Category: ${r.category}\nEligibility: ${r.eligibility}\nFormat: ${r.format}`, r.venue || r.format);
+      examLink.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
       examLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.examDate));
 
-      cutoffLink.href = buildGCalUrl(`MON Cutoff: ${r.name}`, r.cutoff, `Organizer submission cutoff for ${r.name}`, r.venue || r.format);
+      cutoffLink.href = buildGCalUrl(`MON Cutoff: ${r.name}`, r.cutoff, buildCalDetails(r), r.venue || r.format);
       cutoffLink.classList.toggle('opacity-40 pointer-events-none', !toGCalDate(r.cutoff));
 
-      // Color-coded Exam Details Cards
       document.getElementById('drawerCards').innerHTML = `
         <div class="rounded-xl p-3 bg-indigo-50/70 border border-indigo-200">
           <span class="text-[11px] font-semibold uppercase text-indigo-700 block">Exam Date</span>
@@ -452,19 +466,18 @@
           <span class="text-xs text-slate-600 block mt-0.5">${escapeHtml(r.status || '—')}</span>
         </div>
         <div class="rounded-xl p-3 bg-emerald-50/70 border border-emerald-200">
-          <span class="text-[11px] font-semibold uppercase text-emerald-800 block">Fees (MMK / ASEEDER)</span>
+          <span class="text-[11px] font-semibold uppercase text-emerald-800 block">2027 Fee (Myanmar)</span>
           <b class="text-slate-900">${escapeHtml(r.fee27MM)}</b>
           <span class="text-xs text-slate-600 block mt-0.5">2026: ${escapeHtml(r.fee26MM)} · ${escapeHtml(r.fee27AS)}</span>
         </div>
       `;
 
       document.getElementById('drawerReminders').innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Email (Auto)</span><b>${escapeHtml(r.emailDate || '—')}</b></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">1st Call</span><b>${escapeHtml(r.call1Date || '—')}</b></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">2nd Call</span><b>${escapeHtml(r.call2Date || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Registration</span><b>${escapeHtml(r.regStart || '—')} → ${escapeHtml(r.regEnd || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Reminder Email</span><b>${escapeHtml(r.emailDate || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Eligibility</span><b>${escapeHtml(r.eligibility || '—')}</b></div>
       `;
 
-      // Future Track Box
       const ftBox = document.getElementById('futureTrackBox');
       if (r.remark) {
         ftBox.classList.remove('hidden');
@@ -473,7 +486,6 @@
         ftBox.classList.add('hidden');
       }
 
-      // Structured Writer Brief (no raw <pre> dump)
       const paragraphs = (r.brief || 'No writer brief available yet.')
         .split(/\n{2,}/)
         .map(p => `<p class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 whitespace-pre-line">${escapeHtml(p.trim())}</p>`)
@@ -484,6 +496,7 @@
     }
 
     function downloadIcs(r) {
+      const desc = buildCalDetails(r).replace(/\n/g, '\\n');
       const events = [
         { date: r.emailDate, label: `MON Email Reminder: ${r.name}` },
         { date: r.call1Date, label: `MON 1st Call: ${r.name}` },
@@ -503,6 +516,7 @@
           `DTSTART;VALUE=DATE:${toGCalDate(e.date)}`,
           `DTEND;VALUE=DATE:${nextDayYmd(e.date)}`,
           `SUMMARY:${e.label}`,
+          `DESCRIPTION:${desc}`,
           `LOCATION:${r.venue || r.format || 'MON'}`,
           'END:VEVENT'
         ]),
@@ -559,12 +573,13 @@
       if (!currentRow) return;
       const r = currentRow;
       const msg = [
-        `*${r.name}* (${r.category} | ${r.eligibility})`,
+        `*${r.name}* (${r.eligibility || '—'})`,
         `Exam: ${r.examDate || 'TBA'} (${r.format || '—'})`,
-        `Cutoff: ${r.cutoff || '—'} | Status: ${r.status || '—'}`,
-        `Reminders: Email ${r.emailDate || '—'} / Call1 ${r.call1Date || '—'} / Call2 ${r.call2Date || '—'}`,
-        `Fees: 2027 MMK ${r.fee27MM} | ASEEDER ${r.fee27AS}`
-      ].join('\n');
+        `Reg: ${r.regStart || '—'} → ${r.regEnd || '—'}`,
+        `Cutoff: ${r.cutoff || '—'} | Email: ${r.emailDate || '—'}`,
+        `2027 Fee (Myanmar): ${r.fee27MM}`,
+        r.remark ? `Next Track: ${r.remark}` : ''
+      ].filter(Boolean).join('\n');
       await navigator.clipboard.writeText(msg);
       document.getElementById('copyOpsBtn').textContent = 'Copied ✓';
       setTimeout(() => (document.getElementById('copyOpsBtn').textContent = '💬 Copy Ops Summary'), 1500);
@@ -572,10 +587,10 @@
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const list = getFilteredRows();
-      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Email Auto','Call 1','Call 2','2026 MMK','2027 MMK','2027 ASEEDER'];
+      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Reg Start','Reg End','Cutoff','Email Auto','2027 Myanmar','2027 ASEEDER'];
       const csv = [
         headers.join(','),
-        ...list.map(r => [r.category,r.name,r.eligibility,r.status,r.examDate,r.emailDate,r.call1Date,r.call2Date,r.fee26MM,r.fee27MM,r.fee27AS]
+        ...list.map(r => [r.category,r.name,r.eligibility,r.status,r.examDate,r.regStart,r.regEnd,r.cutoff,r.emailDate,r.fee27MM,r.fee27AS]
           .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
