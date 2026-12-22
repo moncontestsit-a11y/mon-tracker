@@ -309,7 +309,8 @@
 
     function mapRow(r, i) {
       return {
-        id: r._row || i + 2,
+        id: i + 1,
+        rowNum: r._row || i + 2,
         category: r['Category'] || '',
         name: r['Competition Name'] || '',
         eligibility: r['Eligibility'] || '',
@@ -336,7 +337,7 @@
       const apiUrl = getApiUrl();
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
       if (cached?.rows?.length && !rows.length) {
-        rows = cached.rows;
+        rows = cached.rows.map(mapRow);
         renderAll(`Cached (${cached.updatedAt || ''})`, false);
       }
       if (!apiUrl || apiUrl.includes('YOUR_DEPLOYMENT_ID')) {
@@ -350,7 +351,7 @@
         const data = await res.json();
         if (!Array.isArray(data.rows)) throw new Error('Invalid rows payload');
         rows = data.rows.map(mapRow);
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: data.updatedAt, rows }));
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: data.updatedAt, rows: data.rows }));
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         renderAll(`Synced ${timeStr}`, true);
       } catch (err) {
@@ -526,6 +527,7 @@
 
       document.getElementById('drawer').classList.remove('hidden');
     }
+    window.openDrawer = openDrawer;
 
     function downloadIcs(r) {
       const desc = buildCalDetails(r).replace(/\n/g, '\\n');
