@@ -20,835 +20,434 @@
     };
   </script>
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
-    .drawer-backdrop {
-      background-color: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(2px);
-    }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
+    body { font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
-    <span id="toastMessage">Ready</span>
-  </div>
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-start gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm">
-          MON
-        </div>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">MON</div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-              MON Competitions Master Tracker (2026–2027)
-            </h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-300">
-              <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
-              <span id="syncStatusText">Offline-Fallback</span>
+            <h1 class="text-xl font-bold text-slate-900">MON Competitions Master Tracker (2026–2027)</h1>
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live
+            </span>
+            <span id="roleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+              Team View
             </span>
           </div>
-          <p class="text-xs text-slate-500 sm:text-sm">
-            Myanmar Olympiads Network • Ref: <span class="font-medium text-slate-700">Dec 22, 2026</span>
-            <span id="lastSyncedLabel" class="ml-2 text-slate-400"></span>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Myanmar Olympiads Network • Ref: Dec 22, 2026 • <span id="syncMeta">Syncing...</span>
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:text-sm">
-          <svg id="refreshIcon" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Refresh
+        <button id="refreshBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+          ↻ Refresh
         </button>
-        <button id="apiSettingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:text-sm">
-          <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          API URL
+        <button id="apiBtn" class="hidden px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition">
+          ⚙ API URL
         </button>
-        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:text-sm">
-          <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export CSV
+        <button id="exportBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition">
+          ↓ Export CSV
         </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-    <!-- Troubleshooting Banner (shown only when live fetch fails/blocked) -->
-    <div id="syncBanner" class="mb-5 hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 sm:text-sm">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="font-bold">Live Sync Notice / ချိတ်ဆက်မှု သတိပေးချက်</p>
-          <p id="syncBannerReason" class="mt-1 text-amber-900"></p>
-          <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-900/90">
-            <li>Apps Script Deploy တွင် <strong>Execute as: Me</strong> နှင့် <strong>Who has access</strong> ကို စစ်ဆေးပါ။</li>
-            <li><code>moncontests.com</code> Domain login လိုအပ်ပါက ပြင်ပ Browser/Hosting မှ CORS/Auth တားဆီးနိုင်ပါသည်။</li>
-            <li><code>/exec</code> URL ကို ထည့်ပြီး <strong>JSONP</strong> fallback ဖြင့်လည်း အလိုအလျောက် စမ်းသပ်ပါသည်။</li>
-          </ul>
-        </div>
-        <button id="dismissBannerBtn" type="button" class="rounded-lg px-2 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">Dismiss</button>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Competitions</p>
+        <p id="kpiTotal" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">2026–2027 cycle tracks</p>
       </div>
-    </div>
-
-    <!-- Top KPI Summary Bar -->
-    <section aria-label="Key Metrics" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Competitions</span>
-        <div id="kpiTotal" class="mt-2 text-3xl font-bold text-slate-900">0</div>
-        <p class="mt-1 text-xs text-slate-500">2026–2027 cycle tracks</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open / Closing Soon</p>
+        <p id="kpiOpen" class="text-3xl font-bold text-emerald-600 mt-2">0</p>
+        <p id="kpiOpenSub" class="text-xs text-slate-500 mt-1">0 open · 0 closing soon</p>
       </div>
-
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open / Closing Soon</span>
-        <div id="kpiOpen" class="mt-2 text-3xl font-bold text-emerald-600">0</div>
-        <p id="kpiClosingSub" class="mt-1 text-xs text-slate-500">0 open • 0 closing soon</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</p>
+        <p id="kpiExams30" class="text-3xl font-bold text-indigo-600 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Dec 22, 2026 – Jan 21, 2027</p>
       </div>
-
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</span>
-        <div id="kpiUpcoming30" class="mt-2 text-3xl font-bold text-indigo-600">0</div>
-        <p class="mt-1 text-xs text-slate-500">Dec 22, 2026 – Jan 21, 2027</p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Email / Call</span>
-        <div id="kpiPendingComms" class="mt-2 text-3xl font-bold text-amber-600">0</div>
-        <p class="mt-1 text-xs text-slate-500">Unchecked reminder tasks</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Email / Call</p>
+        <p id="kpiPending" class="text-3xl font-bold text-amber-600 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Scheduled reminder dates</p>
       </div>
     </section>
 
-    <!-- View Switcher & Table/Card Toggle -->
-    <nav class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-      <div class="flex flex-wrap gap-2" role="tablist">
-        <button data-tab="tracker" class="tab-btn inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition">
-          Tracker
-        </button>
-        <button data-tab="reminders" class="tab-btn inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">
-          Reminders Queue
-        </button>
-        <button data-tab="fees" class="tab-btn inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50">
-          Fees Comparison
-        </button>
-      </div>
-
-      <div id="viewToggleWrap" class="flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-        <button id="tableViewBtn" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition">
-          Table
-        </button>
-        <button id="cardViewBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">
-          Cards
-        </button>
-      </div>
+    <!-- Tabs -->
+    <nav class="flex flex-wrap gap-2">
+      <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white">Tracker</button>
+      <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders Queue</button>
+      <button data-tab="fees" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Fees Comparison</button>
     </nav>
 
-    <!-- Filter Bar -->
-    <section id="filterBar" class="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:grid-cols-12">
-      <div class="relative md:col-span-4">
-        <input id="searchInput" type="text" placeholder="Search competition (e.g. BBO, CBC, NSL)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-      </div>
-      <div class="md:col-span-2">
-        <select id="categoryFilter" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none">
-          <option value="All">Category: All</option>
-          <option value="Science">Science</option>
-          <option value="Math">Math</option>
-          <option value="Informatics">Informatics</option>
-        </select>
-      </div>
-      <div class="md:col-span-3">
-        <select id="statusFilter" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none">
-          <option value="All">Status: All</option>
-          <option value="Open">Open</option>
-          <option value="Closing Soon">Closing Soon</option>
-          <option value="Upcoming">Upcoming</option>
-        </select>
-      </div>
-      <div class="md:col-span-3">
-        <select id="eligibilityFilter" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none">
-          <option value="All">Eligibility: All</option>
-          <option value="G10-12">G10-12</option>
-          <option value="G11">G11 / Year 12</option>
-          <option value="G10">G10</option>
-          <option value="G1-12">G1-12</option>
-          <option value="Under 19">Under 19</option>
-        </select>
-      </div>
+    <!-- Filters -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+      <input id="searchInput" type="text" placeholder="Search competition (e.g. BBO, CBC, UKChO)..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <select id="categoryFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+        <option value="">Category: All</option>
+      </select>
+      <select id="statusFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+        <option value="">Status: All</option>
+      </select>
+      <select id="eligibilityFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+        <option value="">Eligibility: All</option>
+      </select>
     </section>
 
-    <!-- TAB 1: TRACKER -->
-    <section id="tab-tracker" class="tab-panel">
-      <div id="tableView" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div class="overflow-x-auto custom-scroll">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th class="px-4 py-3.5">Competition</th>
-                <th class="px-4 py-3.5">Category</th>
-                <th class="px-4 py-3.5">Status</th>
-                <th class="px-4 py-3.5">Cutoff</th>
-                <th class="px-4 py-3.5">Exam Date</th>
-                <th class="px-4 py-3.5">Email / Call 1</th>
-                <th class="px-4 py-3.5">Call 2</th>
-              </tr>
-            </thead>
-            <tbody id="trackerTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="cardView" class="hidden grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
-    </section>
-
-    <!-- TAB 2: REMINDERS & COMMS QUEUE -->
-    <section id="tab-reminders" class="tab-panel hidden">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950 sm:text-sm">
-        <span>
-          <strong>Automation Rules:</strong> Cutoff = Actual Reg Deadline + 4d (fallback Exam - 14d) • Email &amp; 1st Call = Exam - 5d • 2nd Call = Exam - 1d
-        </span>
-        <span id="commsProgressLabel" class="font-semibold">0 / 0 done</span>
-      </div>
-
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 class="mb-3 text-sm font-bold text-indigo-700">Exam Info Emails (Exam - 5d)</h3>
-          <div id="queueEmailList" class="space-y-2.5"></div>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 class="mb-3 text-sm font-bold text-emerald-700">1st Remind Calls (Same Day)</h3>
-          <div id="queueCall1List" class="space-y-2.5"></div>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 class="mb-3 text-sm font-bold text-amber-700">2nd Remind Calls (Exam - 1d)</h3>
-          <div id="queueCall2List" class="space-y-2.5"></div>
-        </div>
+    <!-- Content Table -->
+    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead id="tableHead" class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500"></thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
       </div>
     </section>
+  </div>
 
-    <!-- TAB 3: FEES & ASEEDER COMPARISON -->
-    <section id="tab-fees" class="tab-panel hidden">
-      <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div class="overflow-x-auto custom-scroll">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th class="px-4 py-3.5">Competition</th>
-                <th class="px-4 py-3.5">2026 Myanmar (MMK)</th>
-                <th class="px-4 py-3.5">2027 Myanmar (MMK)</th>
-                <th class="px-4 py-3.5">2026 ASEEDER</th>
-                <th class="px-4 py-3.5">2027 ASEEDER Fee</th>
-              </tr>
-            </thead>
-            <tbody id="feesTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-          </table>
+  <!-- Slide-over Exam Brief & Details Drawer -->
+  <div id="drawer" class="fixed inset-0 z-40 hidden">
+    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl p-6 overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <p id="drawerCategory" class="text-xs font-semibold uppercase tracking-wider text-indigo-600"></p>
+          <h2 id="drawerTitle" class="text-xl font-bold text-slate-900 mt-1"></h2>
         </div>
+        <button id="closeDrawer" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50">✕</button>
       </div>
-    </section>
-  </main>
 
-  <!-- API URL Settings Modal -->
-  <div id="apiModalBackdrop" class="drawer-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h2 class="text-base font-bold text-slate-900">Apps Script /exec API Settings</h2>
-        <button id="closeApiModalBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+      <div id="drawerMeta" class="grid grid-cols-2 gap-3 text-sm"></div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Exam Brief & Details</h3>
+          <button id="copyBriefBtn" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">
+            Copy Brief
+          </button>
+        </div>
+        <pre id="drawerBrief" class="whitespace-pre-wrap font-sans text-sm leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800"></pre>
       </div>
-      <div class="mt-4 space-y-3">
-        <label class="block text-xs font-semibold text-slate-600">Web App URL (<code>/exec</code>)</label>
-        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none" />
-        <p class="text-xs text-slate-500">
-          Saved in <code>localStorage</code>. Uses JSON <code>fetch</code> first, then automatically falls back to JSONP if CORS blocks it.
-        </p>
-      </div>
-      <div class="mt-5 flex justify-end gap-2">
-        <button id="clearApiUrlBtn" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Use Fallback Only</button>
-        <button id="saveApiUrlBtn" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Save &amp; Sync</button>
+    </aside>
+  </div>
+
+  <!-- Admin API URL Modal -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h2 class="text-lg font-bold text-slate-900">Admin — Apps Script API Settings</h2>
+      <p class="text-xs text-slate-500">Enter the deployed Apps Script Web App <code>/exec</code> URL.</p>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div class="flex items-center justify-between pt-2">
+        <button id="clearCacheBtn" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Clear Local Cache</button>
+        <div class="flex gap-2">
+          <button id="cancelApiBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">Cancel</button>
+          <button id="saveApiBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium">Save & Sync</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Slide-over Detail Drawer -->
-  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-40 hidden"></div>
-  <aside id="detailDrawer" aria-hidden="true" class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl translate-x-full flex-col bg-white shadow-2xl transition-transform duration-200">
-    <div class="flex items-start justify-between border-b border-slate-200 px-6 py-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span id="drawerCatBadge" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"></span>
-          <span id="drawerStatusBadge" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
-        </div>
-        <h2 id="drawerTitle" class="mt-1.5 text-lg font-bold text-slate-900"></h2>
-        <p id="drawerMeta" class="text-xs text-slate-500"></p>
-      </div>
-      <button id="closeDrawerBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
-    </div>
-
-    <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5 custom-scroll">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
-          <div class="text-[10px] font-bold uppercase text-amber-700">Organizer Cutoff</div>
-          <div id="drawerCutoff" class="mt-1 text-sm font-bold text-amber-950"></div>
-        </div>
-        <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
-          <div class="text-[10px] font-bold uppercase text-indigo-700">Exam Date</div>
-          <div id="drawerExam" class="mt-1 text-sm font-bold text-indigo-950"></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-3">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Email (Exam - 5d)</div>
-          <div id="drawerEmail" class="mt-1 text-sm font-semibold text-slate-800"></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-3">
-          <div class="text-[10px] font-bold uppercase text-slate-400">1st Remind Call</div>
-          <div id="drawerCall1" class="mt-1 text-sm font-semibold text-slate-800"></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-3">
-          <div class="text-[10px] font-bold uppercase text-slate-400">2nd Call (Exam - 1d)</div>
-          <div id="drawerCall2" class="mt-1 text-sm font-semibold text-slate-800"></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-3">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Format</div>
-          <div id="drawerFormat" class="mt-1 text-sm font-semibold text-slate-800"></div>
-        </div>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 p-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fees (2026 / 2027)</h3>
-        <dl class="mt-2.5 grid grid-cols-2 gap-3 text-sm">
-          <div><dt class="text-xs text-slate-400">2026 MMK</dt><dd id="drawerFee26MM" class="font-medium text-slate-800"></dd></div>
-          <div><dt class="text-xs text-slate-400">2027 MMK</dt><dd id="drawerFee27MM" class="font-medium text-slate-800"></dd></div>
-          <div><dt class="text-xs text-slate-400">2026 ASEEDER</dt><dd id="drawerFee26AS" class="font-medium text-slate-800"></dd></div>
-          <div><dt class="text-xs text-slate-400">2027 ASEEDER</dt><dd id="drawerFee27AS" class="font-medium text-slate-800"></dd></div>
-        </dl>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 p-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Content Brief &amp; Remark</h3>
-        <p id="drawerBrief" class="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-700"></p>
-      </div>
-
-      <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Burmese Promotion Text</h3>
-          <button id="copyPromoBtn" type="button" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">
-            Copy Text
-          </button>
-        </div>
-        <pre id="promoPreview" class="mt-3 whitespace-pre-wrap rounded-xl bg-white p-3 text-xs leading-relaxed text-slate-700 ring-1 ring-inset ring-slate-200"></pre>
-      </div>
-    </div>
-  </aside>
-
   <script>
-    // Realistic 2027 fallback sample set so the app renders immediately without a blank screen
-    const FALLBACK_COMPETITIONS = [
-      { id: 'bbo', category: 'Science', name: 'British Biology Olympiad (BBO)', eligibility: 'G10-12', status: 'Open', actEnd: '', cutoff: '2027-01-03', examDate: '2027-01-17', emailDate: '2027-01-12', call1Date: '2027-01-12', call2Date: '2027-01-16', format: 'Online', fee26MM: '120,000 MMK', fee27MM: '', fee26AS: '', fee27AS: 'GBP £24', remark: 'Cambridge Biology Camp & BBO Asia Camp pathway', brief: 'UKBC / RSB flagship biology competition for Grade 10–12 students.' },
-      { id: 'cbc', category: 'Science', name: 'Cambridge Biology Challenge (CBC)', eligibility: 'G10-12', status: 'Closing Soon', actEnd: '', cutoff: '2027-01-01', examDate: '2027-01-15', emailDate: '2027-01-10', call1Date: '2027-01-10', call2Date: '2027-01-14', format: 'Online', fee26MM: '-', fee27MM: '', fee26AS: '', fee27AS: 'GBP £60', remark: 'CBC Asia Invitational Cambridge Biology Camp', brief: 'Analytical biology challenge ahead of senior olympiads.' },
-      { id: 'ino', category: 'Science', name: 'International Neuroscience Olympiad (INO) - Semi-final', eligibility: 'Under 19', status: 'Open', actEnd: '2026-12-30', cutoff: '2027-01-03', examDate: '2027-01-18', emailDate: '2027-01-13', call1Date: '2027-01-13', call2Date: '2027-01-17', format: 'Online', fee26MM: '130,000 MMK', fee27MM: '', fee26AS: '', fee27AS: 'USD $25', remark: 'For INO Round 1 qualifiers', brief: 'Neuroscience semi-final round.' },
-      { id: 'ukcho', category: 'Science', name: 'UK Chemistry Olympiad (UKChO)', eligibility: 'G10-12', status: 'Open', actEnd: '2027-01-09', cutoff: '2027-01-13', examDate: '2027-01-23', emailDate: '2027-01-18', call1Date: '2027-01-18', call2Date: '2027-01-22', format: 'Online', fee26MM: '250,000 MMK', fee27MM: '', fee26AS: '', fee27AS: 'GBP £50', remark: 'RSC / University of Cambridge Chemistry Camp pathway', brief: 'Problem-solving chemistry olympiad.' },
-      { id: 'imc', category: 'Math', name: 'Intermediate Mathematical Challenge (UKMT-IMC)', eligibility: 'G10', status: 'Open', actEnd: '2027-01-12', cutoff: '2027-01-16', examDate: '2027-01-28', emailDate: '2027-01-23', call1Date: '2027-01-23', call2Date: '2027-01-27', format: 'Online', fee26MM: '100,000 MMK', fee27MM: '', fee26AS: '', fee27AS: 'GBP £16', remark: '', brief: 'UKMT intermediate mathematics challenge.' },
-      { id: 'nsl', category: 'Science', name: 'National Science League (NSL)', eligibility: 'G1-12', status: 'Upcoming', actEnd: '', cutoff: '2027-02-18', examDate: '2027-03-04', emailDate: '2027-02-27', call1Date: '2027-02-27', call2Date: '2027-03-03', format: 'Online/On-Paper', fee26MM: '50,000 MMK', fee27MM: '', fee26AS: '', fee27AS: 'USD $10', remark: 'Broad general science foundation', brief: 'CML general science competition covering Physics, Chemistry, Biology & Earth Science.' },
-      { id: 'ibo', category: 'Science', name: 'Intermediate Biology Olympiad (IBO)', eligibility: 'G11 (Year 12)', status: 'Upcoming', actEnd: '', cutoff: 'TBC', examDate: 'Feb', emailDate: '', call1Date: '', call2Date: '', format: 'Online', fee26MM: '177,500 MMK', fee27MM: '', fee26AS: 'GBP £20', fee27AS: '', remark: 'RSB BioNet 1-year free membership', brief: 'Stepping stone to BBO for Year 12 / Grade 10–11 students.' }
-    ];
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+    const STORAGE_KEY = 'mon_tracker_api_url_v1';
+    const CACHE_KEY = 'mon_tracker_cache_v1';
+    const REF_DATE = new Date('2026-12-22T00:00:00Z');
+    const DAY_30 = new Date('2027-01-21T23:59:59Z');
 
-    const STORAGE_API_URL = 'mon_tracker_api_url_v1';
-    const STORAGE_CACHE = 'mon_tracker_live_cache_v1';
-    const STORAGE_COMMS = 'mon_tracker_comms_v1';
-    const REF_DATE = new Date('2026-12-22T00:00:00');
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get('admin') === '1' || window.location.hash === '#admin';
 
-    let competitions = [];
-    let commsState = {};
+    let rows = [];
     let activeTab = 'tracker';
-    let selectedIdx = null;
 
-    function parseISO(str) {
-      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
+    document.getElementById('roleBadge').textContent = isAdmin ? 'Admin View' : 'Team View';
+    document.getElementById('roleBadge').className = isAdmin
+      ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800'
+      : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700';
+    if (isAdmin) document.getElementById('apiBtn').classList.remove('hidden');
+
+    function getApiUrl() {
+      return localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
     }
 
-    function addDaysISO(str, days) {
-      const dt = parseISO(str);
-      if (!dt) return '';
-      dt.setDate(dt.getDate() + days);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function fmtShort(val) {
-      if (!val) return '—';
-      const dt = parseISO(val);
-      if (!dt) return val;
-      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
-
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toastMessage').textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function setSyncBadge(mode, updatedAt) {
-      const badge = document.getElementById('syncStatusBadge');
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncStatusText');
-      const label = document.getElementById('lastSyncedLabel');
-
-      if (mode === 'live') {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20';
-        dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
-        text.textContent = 'Live';
-      } else if (mode === 'cached') {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20';
-        dot.className = 'h-2 w-2 rounded-full bg-indigo-500';
-        text.textContent = 'Cached';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-300';
-        dot.className = 'h-2 w-2 rounded-full bg-slate-400';
-        text.textContent = 'Offline-Fallback';
-      }
-      label.textContent = updatedAt ? `• Synced ${new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '';
-    }
-
-    function normalizeRow(r, i) {
-      const examDate = r.examDate || r['Exam Date'] || '';
-      const actEnd = r.actEnd || r['Actual Reg Deadline (Manual)'] || '';
-      const cutoff = r.cutoff || r['Organizer Submission Cutoff'] || (actEnd ? addDaysISO(actEnd, 4) : (parseISO(examDate) ? addDaysISO(examDate, -14) : 'TBC'));
-      const emailDate = r.emailDate || r['Exam Info Email (Auto)'] || (parseISO(examDate) ? addDaysISO(examDate, -5) : '');
-      const call1Date = r.call1Date || r['1st Remind Call (Auto)'] || emailDate;
-      const call2Date = r.call2Date || r['2nd Remind Call (Auto)'] || (parseISO(examDate) ? addDaysISO(examDate, -1) : '');
-
+    function mapRow(r, i) {
       return {
-        id: r.id || r._row || `row_${i}`,
-        category: r.category || r['Category'] || 'Science',
-        name: r.name || r['Competition Name'] || 'Untitled Competition',
-        eligibility: r.eligibility || r['Eligibility'] || '',
-        status: r.status || r['Status'] || 'Upcoming',
-        actEnd,
-        cutoff,
-        examDate,
-        emailDate,
-        call1Date,
-        call2Date,
-        format: r.format || r['Location/Format'] || 'Online',
-        fee26MM: r.fee26MM || r['Previous Year Fee (2026 Myanmar)'] || '-',
-        fee27MM: r.fee27MM || r['Current Year Fee (2027 Myanmar)'] || '',
-        fee26AS: r.fee26AS || r['2026 ASEEDER Fee'] || '',
-        fee27AS: r.fee27AS || r['2027 ASEEDER Exam Fee'] || '',
-        remark: r.remark || r['Future Track/Remark'] || '',
-        brief: r.brief || r['Content Brief for Writer'] || ''
+        id: r._row || i + 2,
+        category: r['Category'] || '',
+        name: r['Competition Name'] || '',
+        eligibility: r['Eligibility'] || '',
+        status: r['Status'] || '',
+        regStart: r['Registration Start (Auto)'] || '',
+        regEnd: r['Registration Deadline (Auto)'] || '',
+        cutoff: r['Organizer Submission Cutoff'] || '',
+        examDate: r['Exam Date'] || '',
+        emailDate: r['Exam Info Email (Auto)'] || '',
+        call1Date: r['1st Remind Call (Auto)'] || '',
+        call2Date: r['2nd Remind Call (Auto)'] || '',
+        format: r['Location/Format'] || '',
+        venue: r['Exam Venue'] || '',
+        fee26MM: r['Previous Year Fee (2026 Myanmar)'] || '-',
+        fee27MM: r['Current Year Fee (2027 Myanmar)'] || 'Pending',
+        fee26AS: r['2026 ASEEDER Fee'] || '—',
+        fee27AS: r['2027 ASEEDER Exam Fee'] || '—',
+        remark: r['Future Track/Remark'] || '',
+        brief: r['Content Brief for Writer'] || ''
       };
     }
 
-    function fetchJsonp(url, timeoutMs = 8000) {
-      return new Promise((resolve, reject) => {
-        const cbName = 'monJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const sep = url.includes('?') ? '&' : '?';
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('JSONP request timed out'));
-        }, timeoutMs);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('JSONP script load failed'));
-        };
-        script.src = `${url}${sep}callback=${cbName}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function syncFromApi(url) {
-      if (!url) return false;
-      const icon = document.getElementById('refreshIcon');
-      icon.classList.add('animate-spin');
-      try {
-        let payload = null;
-        try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          payload = await res.json();
-        } catch (fetchErr) {
-          payload = await fetchJsonp(url);
-        }
-
-        if (!payload || !Array.isArray(payload.rows)) {
-          throw new Error('Response did not include rows array');
-        }
-
-        competitions = payload.rows.map(normalizeRow);
-        const updatedAt = payload.updatedAt || new Date().toISOString();
-        localStorage.setItem(STORAGE_CACHE, JSON.stringify({ updatedAt, rows: competitions }));
-        document.getElementById('syncBanner').classList.add('hidden');
-        setSyncBadge('live', updatedAt);
-        renderAll();
-        showToast('Synced live sheet data');
-        return true;
-      } catch (err) {
-        const banner = document.getElementById('syncBanner');
-        document.getElementById('syncBannerReason').textContent = `Could not reach live API (${err.message}). Showing cached/fallback data.`;
-        banner.classList.remove('hidden');
-        return false;
-      } finally {
-        icon.classList.remove('animate-spin');
+    async function loadData(force = false) {
+      const apiUrl = getApiUrl();
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached?.rows?.length && !rows.length) {
+        rows = cached.rows;
+        renderAll(`Cached (${cached.updatedAt || ''})`, false);
       }
-    }
 
-    function matchesFilters(item) {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const cat = document.getElementById('categoryFilter').value;
-      const status = document.getElementById('statusFilter').value;
-      const elig = document.getElementById('eligibilityFilter').value;
-
-      if (cat !== 'All' && item.category !== cat) return false;
-      if (status !== 'All' && item.status !== status) return false;
-      if (elig !== 'All' && !String(item.eligibility).toLowerCase().includes(elig.toLowerCase())) return false;
-      if (q && !`${item.name} ${item.category} ${item.eligibility}`.toLowerCase().includes(q)) return false;
-      return true;
-    }
-
-    function statusBadge(status) {
-      if (status === 'Open') return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20';
-      if (status === 'Closing Soon') return 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20';
-      return 'bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/20';
-    }
-
-    function renderKPIs() {
-      const openCount = competitions.filter(c => c.status === 'Open').length;
-      const closingCount = competitions.filter(c => c.status === 'Closing Soon').length;
-      const upcoming30 = competitions.filter(c => {
-        const dt = parseISO(c.examDate);
-        if (!dt) return false;
-        const diff = (dt - REF_DATE) / 86400000;
-        return diff >= 0 && diff <= 30;
-      }).length;
-
-      let pending = 0;
-      let done = 0;
-      competitions.forEach((c) => {
-        const st = commsState[c.id] || {};
-        ['email', 'call1', 'call2'].forEach((k) => {
-          const dtField = k === 'email' ? c.emailDate : (k === 'call1' ? c.call1Date : c.call2Date);
-          if (!dtField) return;
-          if (st[k]) done++;
-          else pending++;
-        });
-      });
-
-      document.getElementById('kpiTotal').textContent = competitions.length;
-      document.getElementById('kpiOpen').textContent = openCount + closingCount;
-      document.getElementById('kpiClosingSub').textContent = `${openCount} open • ${closingCount} closing soon`;
-      document.getElementById('kpiUpcoming30').textContent = upcoming30;
-      document.getElementById('kpiPendingComms').textContent = pending;
-      document.getElementById('commsProgressLabel').textContent = `${done} / ${done + pending} done`;
-    }
-
-    function renderTracker() {
-      const filtered = competitions.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesFilters(item));
-      const tbody = document.getElementById('trackerTableBody');
-      const cards = document.getElementById('cardView');
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">No matching competitions.</td></tr>`;
-        cards.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No matching competitions.</div>`;
+      if (!apiUrl || apiUrl.includes('YOUR_DEPLOYMENT_ID')) {
+        document.getElementById('syncMeta').textContent = isAdmin ? 'Set Apps Script /exec URL in API URL' : 'Awaiting admin API configuration';
         return;
       }
 
-      tbody.innerHTML = filtered.map(({ item, idx }) => `
-        <tr onclick="openDrawer(${idx})" class="cursor-pointer transition hover:bg-indigo-50/40">
-          <td class="px-4 py-3.5">
-            <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(item.eligibility || 'All')} • ${escapeHtml(item.format)}</div>
-          </td>
-          <td class="px-4 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(item.category)}</td>
-          <td class="px-4 py-3.5"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge(item.status)}">${escapeHtml(item.status)}</span></td>
-          <td class="px-4 py-3.5 text-xs font-semibold text-amber-800">${fmtShort(item.cutoff)}</td>
-          <td class="px-4 py-3.5 text-xs font-bold text-indigo-700">${fmtShort(item.examDate)}</td>
-          <td class="px-4 py-3.5 text-xs text-slate-700">${fmtShort(item.emailDate)}</td>
-          <td class="px-4 py-3.5 text-xs text-slate-700">${fmtShort(item.call2Date)}</td>
-        </tr>
-      `).join('');
-
-      cards.innerHTML = filtered.map(({ item, idx }) => `
-        <article onclick="openDrawer(${idx})" class="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300">
-          <div class="flex items-center justify-between gap-2">
-            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">${escapeHtml(item.category)}</span>
-            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge(item.status)}">${escapeHtml(item.status)}</span>
-          </div>
-          <h3 class="mt-3 text-base font-bold text-slate-900">${escapeHtml(item.name)}</h3>
-          <p class="mt-1 text-xs text-slate-500">${escapeHtml(item.eligibility || 'All Grades')} • ${escapeHtml(item.format)}</p>
-          <div class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
-            <div><div class="text-[10px] font-bold uppercase text-slate-400">Cutoff</div><div class="text-xs font-semibold text-amber-800">${fmtShort(item.cutoff)}</div></div>
-            <div><div class="text-[10px] font-bold uppercase text-slate-400">Exam</div><div class="text-xs font-bold text-indigo-700">${fmtShort(item.examDate)}</div></div>
-            <div><div class="text-[10px] font-bold uppercase text-slate-400">Email</div><div class="text-xs font-semibold text-slate-700">${fmtShort(item.emailDate)}</div></div>
-          </div>
-        </article>
-      `).join('');
+      try {
+        const endpoint = force ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}nocache=1` : apiUrl;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data.rows)) throw new Error('Invalid rows payload');
+        rows = data.rows.map(mapRow);
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ updatedAt: data.updatedAt, rows }));
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        renderAll(`Synced ${timeStr}`, true);
+      } catch (err) {
+        renderAll(`Offline / Cache fallback (${err.message})`, false);
+      }
     }
 
-    function renderReminders() {
-      const cols = [
-        { id: 'queueEmailList', key: 'email', dateKey: 'emailDate' },
-        { id: 'queueCall1List', key: 'call1', dateKey: 'call1Date' },
-        { id: 'queueCall2List', key: 'call2', dateKey: 'call2Date' }
-      ];
-      cols.forEach(({ id, key, dateKey }) => {
-        const items = competitions.map((c, idx) => ({ c, idx })).filter(({ c }) => Boolean(c[dateKey]));
-        document.getElementById(id).innerHTML = items.length ? items.map(({ c, idx }) => {
-          const checked = Boolean((commsState[c.id] || {})[key]);
-          return `
-            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-xs hover:bg-slate-50">
-              <span class="flex items-center gap-2.5">
-                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleComm('${escapeHtml(c.id)}', '${key}', this.checked)" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
-                <span class="font-semibold text-slate-900" onclick="event.preventDefault(); openDrawer(${idx})">${escapeHtml(c.name)}</span>
-              </span>
-              <span class="shrink-0 font-bold text-slate-600">${fmtShort(c[dateKey])}</span>
-            </label>
-          `;
-        }).join('') : `<p class="text-xs text-slate-400">No scheduled dates.</p>`;
+    function populateFilters() {
+      const fill = (id, key, label) => {
+        const el = document.getElementById(id);
+        const current = el.value;
+        const vals = [...new Set(rows.map(r => r[key]).filter(Boolean))].sort();
+        el.innerHTML = `<option value="">${label}: All</option>` + vals.map(v => `<option value="${v}">${v}</option>`).join('');
+        el.value = current;
+      };
+      fill('categoryFilter', 'category', 'Category');
+      fill('statusFilter', 'status', 'Status');
+      fill('eligibilityFilter', 'eligibility', 'Eligibility');
+    }
+
+    function getFilteredRows() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      const el = document.getElementById('eligibilityFilter').value;
+      return rows.filter(r => {
+        if (cat && r.category !== cat) return false;
+        if (st && r.status !== st) return false;
+        if (el && r.eligibility !== el) return false;
+        if (q) {
+          const hay = `${r.name} ${r.category} ${r.eligibility} ${r.format} ${r.brief}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
     }
 
-    function toggleComm(id, key, checked) {
-      commsState[id] = Object.assign({}, commsState[id], { [key]: checked });
-      localStorage.setItem(STORAGE_COMMS, JSON.stringify(commsState));
+    function renderKPIs() {
+      const openCnt = rows.filter(r => r.status.toLowerCase() === 'open').length;
+      const closingCnt = rows.filter(r => r.status.toLowerCase() === 'closing soon').length;
+      const exams30 = rows.filter(r => {
+        if (!r.examDate) return false;
+        const d = new Date(r.examDate + 'T00:00:00Z');
+        return d >= REF_DATE && d <= DAY_30;
+      }).length;
+      const pendingTasks = rows.reduce((sum, r) => sum + [r.emailDate, r.call1Date, r.call2Date].filter(Boolean).length, 0);
+
+      document.getElementById('kpiTotal').textContent = rows.length;
+      document.getElementById('kpiOpen').textContent = openCnt + closingCnt;
+      document.getElementById('kpiOpenSub').textContent = `${openCnt} open · ${closingCnt} closing soon`;
+      document.getElementById('kpiExams30').textContent = exams30;
+      document.getElementById('kpiPending').textContent = pendingTasks;
+    }
+
+    function renderTable() {
+      const list = getFilteredRows();
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+
+      if (activeTab === 'reminders') {
+        thead.innerHTML = `<tr>
+          <th class="px-4 py-3">Competition</th>
+          <th class="px-4 py-3">Exam Date</th>
+          <th class="px-4 py-3">Email (Auto)</th>
+          <th class="px-4 py-3">1st Call</th>
+          <th class="px-4 py-3">2nd Call</th>
+        </tr>`;
+        tbody.innerHTML = list.map(r => `
+          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
+            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
+            <td class="px-4 py-3">${r.examDate || '—'}</td>
+            <td class="px-4 py-3">${r.emailDate || '—'}</td>
+            <td class="px-4 py-3">${r.call1Date || '—'}</td>
+            <td class="px-4 py-3">${r.call2Date || '—'}</td>
+          </tr>`).join('');
+      } else if (activeTab === 'fees') {
+        thead.innerHTML = `<tr>
+          <th class="px-4 py-3">Competition</th>
+          <th class="px-4 py-3">2026 Myanmar</th>
+          <th class="px-4 py-3">2027 Myanmar</th>
+          <th class="px-4 py-3">2026 ASEEDER</th>
+          <th class="px-4 py-3">2027 ASEEDER Fee</th>
+        </tr>`;
+        tbody.innerHTML = list.map(r => `
+          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
+            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
+            <td class="px-4 py-3">${r.fee26MM}</td>
+            <td class="px-4 py-3">${r.fee27MM}</td>
+            <td class="px-4 py-3">${r.fee26AS}</td>
+            <td class="px-4 py-3 font-medium text-indigo-700">${r.fee27AS}</td>
+          </tr>`).join('');
+      } else {
+        thead.innerHTML = `<tr>
+          <th class="px-4 py-3">Competition</th>
+          <th class="px-4 py-3">Category</th>
+          <th class="px-4 py-3">Eligibility</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3">Exam Date</th>
+          <th class="px-4 py-3">Brief</th>
+        </tr>`;
+        tbody.innerHTML = list.map(r => `
+          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
+            <td class="px-4 py-3 font-semibold text-slate-900">${r.name}</td>
+            <td class="px-4 py-3">${r.category}</td>
+            <td class="px-4 py-3">${r.eligibility}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${r.status || '—'}</span></td>
+            <td class="px-4 py-3">${r.examDate || '—'}</td>
+            <td class="px-4 py-3 text-xs text-indigo-600 font-medium">${r.brief ? 'View Brief →' : 'Details →'}</td>
+          </tr>`).join('');
+      }
+    }
+
+    function openDrawer(id) {
+      const r = rows.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('drawerCategory').textContent = `${r.category} • ${r.eligibility}`;
+      document.getElementById('drawerTitle').textContent = r.name;
+      document.getElementById('drawerMeta').innerHTML = `
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Status</span><b>${r.status || '—'}</b></div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Exam Date</span><b>${r.examDate || '—'}</b></div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Format / Venue</span><b>${r.format || '—'}${r.venue ? ' — ' + r.venue : ''}</b></div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">Organizer Cutoff</span><b>${r.cutoff || '—'}</b></div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">2026 / 2027 MMK</span><b>${r.fee26MM} / ${r.fee27MM}</b></div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-500 block">2027 ASEEDER Fee</span><b>${r.fee27AS}</b></div>
+      `;
+
+      const englishDetails = [
+        `Competition: ${r.name}`,
+        `Category: ${r.category || 'N/A'} | Eligibility: ${r.eligibility || 'N/A'}`,
+        `Format / Venue: ${r.format || 'N/A'}${r.venue ? ` (${r.venue})` : ''}`,
+        `Registration Window: ${r.regStart || 'N/A'} → ${r.regEnd || 'N/A'}`,
+        `Organizer Cutoff: ${r.cutoff || 'N/A'} | Exam Date: ${r.examDate || 'N/A'}`,
+        `Reminders: Email ${r.emailDate || '—'} | Call 1 ${r.call1Date || '—'} | Call 2 ${r.call2Date || '—'}`,
+        `Fees: 2026 MMK ${r.fee26MM} | 2027 MMK ${r.fee27MM} | 2027 ASEEDER ${r.fee27AS}`,
+        r.remark ? `Future Track / Remark: ${r.remark}` : ''
+      ].filter(Boolean).join('\n');
+
+      const combinedBrief = r.brief
+        ? `${r.brief}\n\n--- Exam Details (EN) ---\n${englishDetails}`
+        : englishDetails;
+
+      document.getElementById('drawerBrief').textContent = combinedBrief;
+      document.getElementById('drawer').classList.remove('hidden');
+    }
+
+    function renderAll(metaText, isLive) {
+      document.getElementById('syncMeta').textContent = metaText;
+      const badge = document.getElementById('liveBadge');
+      badge.className = isLive
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+      populateFilters();
       renderKPIs();
-      showToast('Reminder saved');
+      renderTable();
     }
 
-    function renderFees() {
-      const filtered = competitions.filter(matchesFilters);
-      document.getElementById('feesTableBody').innerHTML = filtered.map(c => `
-        <tr class="hover:bg-slate-50/70">
-          <td class="px-4 py-3.5 font-semibold text-slate-900">${escapeHtml(c.name)}</td>
-          <td class="px-4 py-3.5 text-xs text-slate-700">${escapeHtml(c.fee26MM || '—')}</td>
-          <td class="px-4 py-3.5 text-xs font-medium text-slate-900">${escapeHtml(c.fee27MM || 'Pending')}</td>
-          <td class="px-4 py-3.5 text-xs text-slate-700">${escapeHtml(c.fee26AS || '—')}</td>
-          <td class="px-4 py-3.5 text-xs font-semibold text-indigo-700">${escapeHtml(c.fee27AS || 'Pending')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function buildPromo(c) {
-      const feeLine = c.fee27MM
-        ? `၂၀၂၇ ကြေး: ${c.fee27MM}`
-        : (c.fee26MM && c.fee26MM !== '-' ? `၂၀၂၇ ကြေး ကြေညာဆဲ (၂၀၂၆ မြန်မာကြေး: ${c.fee26MM})` : '၂၀၂၇ ကြေး ကြေညာဆဲ');
-      return [
-        `MON မှာ စာမေးပွဲလာဖြေပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။`,
-        `${c.name} (${c.eligibility || 'All Grades'} | ${c.format})`,
-        `• Exam Date: ${c.examDate || 'TBC'}`,
-        `• Cutoff: ${c.cutoff || 'TBC'}`,
-        `• ${feeLine}${c.fee27AS ? ` (${c.fee27AS})` : ''}`
-      ].join('\n');
-    }
-
-    function openDrawer(idx) {
-      selectedIdx = idx;
-      const c = competitions[idx];
-      if (!c) return;
-      document.getElementById('drawerCatBadge').textContent = c.category;
-      const sb = document.getElementById('drawerStatusBadge');
-      sb.textContent = c.status;
-      sb.className = `rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge(c.status)}`;
-      document.getElementById('drawerTitle').textContent = c.name;
-      document.getElementById('drawerMeta').textContent = `Eligibility: ${c.eligibility || 'All Grades'}`;
-      document.getElementById('drawerCutoff').textContent = fmtShort(c.cutoff);
-      document.getElementById('drawerExam').textContent = fmtShort(c.examDate);
-      document.getElementById('drawerEmail').textContent = fmtShort(c.emailDate);
-      document.getElementById('drawerCall1').textContent = fmtShort(c.call1Date);
-      document.getElementById('drawerCall2').textContent = fmtShort(c.call2Date);
-      document.getElementById('drawerFormat').textContent = c.format;
-      document.getElementById('drawerFee26MM').textContent = c.fee26MM || '—';
-      document.getElementById('drawerFee27MM').textContent = c.fee27MM || 'Pending';
-      document.getElementById('drawerFee26AS').textContent = c.fee26AS || '—';
-      document.getElementById('drawerFee27AS').textContent = c.fee27AS || 'Pending';
-      document.getElementById('drawerBrief').textContent = [c.brief, c.remark].filter(Boolean).join('\n') || 'No extra notes.';
-      document.getElementById('promoPreview').textContent = buildPromo(c);
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-      document.getElementById('detailDrawer').classList.remove('translate-x-full');
-    }
-
-    function closeDrawer() {
-      document.getElementById('detailDrawer').classList.add('translate-x-full');
-      setTimeout(() => document.getElementById('drawerBackdrop').classList.add('hidden'), 180);
-      selectedIdx = null;
-    }
-
-    function exportCSV() {
-      const headers = ['Category','Competition','Eligibility','Status','Cutoff','Exam Date','Email Date','1st Call','2nd Call','Format','2026 MMK','2027 MMK','2026 ASEEDER','2027 ASEEDER'];
-      const lines = competitions.map(c => [c.category,c.name,c.eligibility,c.status,c.cutoff,c.examDate,c.emailDate,c.call1Date,c.call2Date,c.format,c.fee26MM,c.fee27MM,c.fee26AS,c.fee27AS].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[headers.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'MON_Competitions_2026_2027.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV exported');
-    }
-
-    function renderAll() {
-      renderKPIs();
-      renderTracker();
-      renderReminders();
-      renderFees();
-    }
-
-    // Wire UI events
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
-          const on = b.dataset.tab === activeTab;
-          b.className = on
-            ? 'tab-btn inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition'
-            : 'tab-btn inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50';
+          b.className = b === btn
+            ? 'tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white'
+            : 'tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200';
         });
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
-        document.getElementById('viewToggleWrap').classList.toggle('hidden', activeTab !== 'tracker');
-        document.getElementById('filterBar').classList.toggle('hidden', activeTab === 'reminders');
+        renderTable();
       });
     });
 
-    document.getElementById('tableViewBtn').addEventListener('click', () => {
-      document.getElementById('tableView').classList.remove('hidden');
-      document.getElementById('cardView').classList.add('hidden');
-      document.getElementById('tableViewBtn').className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white';
-      document.getElementById('cardViewBtn').className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600';
-    });
-
-    document.getElementById('cardViewBtn').addEventListener('click', () => {
-      document.getElementById('cardView').classList.remove('hidden');
-      document.getElementById('tableView').classList.add('hidden');
-      document.getElementById('cardViewBtn').className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white';
-      document.getElementById('tableViewBtn').className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600';
-    });
-
     ['searchInput', 'categoryFilter', 'statusFilter', 'eligibilityFilter'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderAll);
-      document.getElementById(id).addEventListener('change', renderAll);
+      document.getElementById(id).addEventListener('input', renderTable);
+      document.getElementById(id).addEventListener('change', renderTable);
     });
 
-    document.getElementById('apiSettingsBtn').addEventListener('click', () => {
-      document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_API_URL) || '';
-      document.getElementById('apiModalBackdrop').classList.remove('hidden');
-      document.getElementById('apiModalBackdrop').classList.add('flex');
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+    document.getElementById('closeDrawer').addEventListener('click', () => document.getElementById('drawer').classList.add('hidden'));
+    document.getElementById('drawerBackdrop').addEventListener('click', () => document.getElementById('drawer').classList.add('hidden'));
+
+    document.getElementById('copyBriefBtn').addEventListener('click', async () => {
+      const text = document.getElementById('drawerBrief').textContent;
+      await navigator.clipboard.writeText(text);
+      document.getElementById('copyBriefBtn').textContent = 'Copied ✓';
+      setTimeout(() => (document.getElementById('copyBriefBtn').textContent = 'Copy Brief'), 1500);
     });
 
-    document.getElementById('closeApiModalBtn').addEventListener('click', () => {
-      document.getElementById('apiModalBackdrop').classList.add('hidden');
-      document.getElementById('apiModalBackdrop').classList.remove('flex');
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const list = getFilteredRows();
+      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Email Auto','Call 1','Call 2','2026 MMK','2027 MMK','2027 ASEEDER'];
+      const csv = [
+        headers.join(','),
+        ...list.map(r => [r.category,r.name,r.eligibility,r.status,r.examDate,r.emailDate,r.call1Date,r.call2Date,r.fee26MM,r.fee27MM,r.fee27AS]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mon-competitions-master-tracker.csv';
+      a.click();
     });
 
-    document.getElementById('clearApiUrlBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_API_URL);
-      document.getElementById('apiUrlInput').value = '';
-      document.getElementById('apiModalBackdrop').classList.add('hidden');
-      document.getElementById('apiModalBackdrop').classList.remove('flex');
-      competitions = FALLBACK_COMPETITIONS.map(normalizeRow);
-      setSyncBadge('fallback', null);
-      renderAll();
-      showToast('Using offline fallback');
+    // Admin Modal Controls
+    document.getElementById('apiBtn').addEventListener('click', () => {
+      document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEY) || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+      document.getElementById('apiModal').classList.add('flex');
+    });
+    document.getElementById('cancelApiBtn').addEventListener('click', () => {
+      document.getElementById('apiModal').classList.add('hidden');
+      document.getElementById('apiModal').classList.remove('flex');
+    });
+    document.getElementById('saveApiBtn').addEventListener('click', () => {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (val) localStorage.setItem(STORAGE_KEY, val);
+      document.getElementById('apiModal').classList.add('hidden');
+      document.getElementById('apiModal').classList.remove('flex');
+      loadData(true);
+    });
+    document.getElementById('clearCacheBtn').addEventListener('click', () => {
+      localStorage.removeItem(CACHE_KEY);
+      rows = [];
+      loadData(true);
     });
 
-    document.getElementById('saveApiUrlBtn').addEventListener('click', async () => {
-      const url = document.getElementById('apiUrlInput').value.trim();
-      if (url) localStorage.setItem(STORAGE_API_URL, url);
-      else localStorage.removeItem(STORAGE_API_URL);
-      document.getElementById('apiModalBackdrop').classList.add('hidden');
-      document.getElementById('apiModalBackdrop').classList.remove('flex');
-      await syncFromApi(url);
-    });
-
-    document.getElementById('refreshBtn').addEventListener('click', () => {
-      const url = localStorage.getItem(STORAGE_API_URL) || '';
-      if (!url) {
-        showToast('Set an /exec API URL in API URL settings');
-        return;
-      }
-      syncFromApi(url);
-    });
-
-    document.getElementById('copyPromoBtn').addEventListener('click', () => {
-      const ta = document.createElement('textarea');
-      ta.value = document.getElementById('promoPreview').textContent;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Burmese promotion copied');
-    });
-
-    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
-    document.getElementById('dismissBannerBtn').addEventListener('click', () => document.getElementById('syncBanner').classList.add('hidden'));
-
-    // Immediate non-blank boot: cache -> fallback -> background live sync
-    try {
-      commsState = JSON.parse(localStorage.getItem(STORAGE_COMMS) || '{}');
-    } catch (e) {
-      commsState = {};
-    }
-
-    const cachedRaw = localStorage.getItem(STORAGE_CACHE);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (Array.isArray(cached.rows) && cached.rows.length) {
-          competitions = cached.rows.map(normalizeRow);
-          setSyncBadge('cached', cached.updatedAt);
-        }
-      } catch (e) {}
-    }
-
-    if (!competitions.length) {
-      competitions = FALLBACK_COMPETITIONS.map(normalizeRow);
-      setSyncBadge('fallback', null);
-    }
-
-    renderAll();
-
-    const savedUrl = localStorage.getItem(STORAGE_API_URL);
-    if (savedUrl) {
-      syncFromApi(savedUrl);
-    }
+    loadData(false);
   </script>
 </body>
 </html>
