@@ -21,10 +21,58 @@
   </script>
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif; }
+
+    button,
+    a[id^="gcal"],
+    .alert-chip {
+      transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease, filter 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover:not(:disabled),
+    a[id^="gcal"]:hover:not(.pointer-events-none),
+    .alert-chip:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.18);
+    }
+
+    button:active:not(:disabled),
+    a[id^="gcal"]:active:not(.pointer-events-none),
+    .alert-chip:active {
+      transform: translateY(1.5px) scale(0.95);
+      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.14);
+    }
+
+    tbody tr {
+      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 140ms ease;
+    }
+
+    tbody tr:active {
+      transform: scale(0.992);
+    }
+
+    @keyframes btnPop {
+      0%   { transform: scale(0.94); }
+      55%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .btn-pop {
+      animation: btnPop 270ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalIn {
+      0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-pop {
+      animation: modalIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
     <!-- Header -->
     <header class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3.5">
@@ -40,12 +88,15 @@
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">
-            Myanmar Olympiads Network • Ref: 22 December 2026 • <span id="syncMeta">Syncing...</span>
+            Myanmar Olympiads Network • Ref: 23 December 2026 • <span id="syncMeta">Syncing...</span>
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="spotlightBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium transition">
+          📣 Next Exam Notice
+        </button>
         <button id="refreshBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
           ↻ Refresh
         </button>
@@ -57,6 +108,21 @@
         </button>
       </div>
     </header>
+
+    <!-- Cutoff & Registration Deadline Alert Banner -->
+    <section id="deadlineBanner" class="hidden bg-gradient-to-r from-amber-50 via-rose-50/70 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold">!</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Deadline Alerts — Organizer Submission Cutoff &amp; Registration Deadline</h2>
+            <p class="text-xs text-slate-600">Showing deadlines due within 7 days or recently overdue. Click any chip to open its Exam Brief.</p>
+          </div>
+        </div>
+        <span id="deadlineCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">0 alerts</span>
+      </div>
+      <div id="deadlineChips" class="flex flex-wrap gap-2"></div>
+    </section>
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -73,12 +139,12 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-indigo-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</p>
         <p id="kpiExams30" class="text-3xl font-bold text-indigo-600 mt-2">0</p>
-        <p class="text-xs text-slate-500 mt-1">22 December 2026 – 21 January 2027</p>
+        <p class="text-xs text-slate-500 mt-1">23 December 2026 – 22 January 2027</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-amber-500">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Email / Call</p>
-        <p id="kpiPending" class="text-3xl font-bold text-amber-600 mt-2">0</p>
-        <p class="text-xs text-slate-500 mt-1">Scheduled reminder dates</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Urgent Cutoffs / Reg</p>
+        <p id="kpiUrgent" class="text-3xl font-bold text-amber-600 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Cutoff &amp; registration ≤ 7 days</p>
       </div>
     </section>
 
@@ -114,6 +180,61 @@
     </section>
   </div>
 
+  <!-- Game-Style Entry Announcement / Next Exam Spotlight Modal -->
+  <div id="spotlightModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4">
+    <div class="modal-pop bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-5 text-white flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-sm">
+            ⚡ UPCOMING EXAM NOTICE
+          </span>
+          <h2 id="spotTitle" class="text-xl font-bold mt-2">Loading nearest exam...</h2>
+          <p id="spotMeta" class="text-xs text-indigo-100 mt-0.5"></p>
+        </div>
+        <button id="closeSpotlight" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3">
+            <span class="text-[11px] font-semibold uppercase text-indigo-700 block">Countdown</span>
+            <b id="spotCountdown" class="text-lg font-bold text-indigo-950">—</b>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3">
+            <span class="text-[11px] font-semibold uppercase text-amber-800 block">Cutoff Date</span>
+            <b id="spotCutoff" class="text-sm font-bold text-amber-950 block mt-1">—</b>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+            <span class="text-[11px] font-semibold uppercase text-emerald-800 block">2027 Fee</span>
+            <b id="spotFee" class="text-sm font-bold text-emerald-950 block mt-1">—</b>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1">
+          <p><strong class="text-slate-900">Registration Deadline:</strong> <span id="spotRegEnd">—</span></p>
+          <p><strong class="text-slate-900">Format / Venue:</strong> <span id="spotFormat">—</span></p>
+        </div>
+
+        <div id="spotBrief" class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 text-sm text-slate-700 max-h-40 overflow-y-auto whitespace-pre-line"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-500 cursor-pointer select-none">
+            <input id="hideSpotToday" type="checkbox" class="rounded border-slate-300" />
+            Don't auto-pop today
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <a id="spotGcalLink" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold">
+              📅 + GCal
+            </a>
+            <button id="spotOpenDrawerBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+              Open Full Brief →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Slide-over Exam Brief & Details Drawer -->
   <div id="drawer" class="fixed inset-0 z-40 hidden">
     <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
@@ -129,7 +250,7 @@
       <!-- Google Calendar & Quick Actions -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Calendar & Team Actions</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Calendar &amp; Team Actions</h3>
           <span class="text-xs text-emerald-700 font-medium">1-Click Sync</span>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -167,7 +288,7 @@
       <!-- Content Brief for Writer -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Exam Brief & Details</h3>
+          <h3 class="text-sm font-bold text-slate-900">Exam Brief &amp; Details</h3>
           <span class="text-xs text-slate-400">Content Brief for Writer</span>
         </div>
         <div id="drawerBrief" class="text-sm leading-relaxed text-slate-700 space-y-2.5"></div>
@@ -185,7 +306,7 @@
         <button id="clearCacheBtn" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Clear Local Cache</button>
         <div class="flex gap-2">
           <button id="cancelApiBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">Cancel</button>
-          <button id="saveApiBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium">Save & Sync</button>
+          <button id="saveApiBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium">Save &amp; Sync</button>
         </div>
       </div>
     </div>
@@ -195,8 +316,8 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzsGvewDoiUL2fE8-0zaKv2-2XvUWOAwh1SU-d9kP271GzQknoDZLvUQ4csept0PhwMKg/exec';
     const STORAGE_KEY = 'mon_tracker_api_url_v1';
     const CACHE_KEY = 'mon_tracker_cache_v1';
-    const REF_DATE = new Date('2026-12-22T00:00:00Z');
-    const DAY_30 = new Date('2027-01-21T23:59:59Z');
+    const SPOT_HIDE_KEY = 'mon_tracker_spot_hide_v1';
+    const DAY_30_OFFSET = 30 * 86400000;
     const MONTHS = [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
@@ -208,6 +329,13 @@
     let rows = [];
     let activeTab = 'tracker';
     let currentRow = null;
+    let spotlightRow = null;
+    let spotlightShownThisSession = false;
+
+    function getTodayUtc() {
+      const now = new Date();
+      return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    }
 
     document.getElementById('roleBadge').textContent = isAdmin ? 'Admin View' : 'Team View';
     document.getElementById('roleBadge').className = isAdmin
@@ -229,6 +357,12 @@
       const d = new Date(Date.UTC(year, month - 1, day));
       if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
       return { year, month, day, date: d };
+    }
+
+    function diffDaysFromToday(dateStr) {
+      const p = parseIsoDate(dateStr);
+      if (!p) return null;
+      return Math.round((p.date - getTodayUtc()) / 86400000);
     }
 
     function formatDateDMY(dateStr) {
@@ -289,10 +423,9 @@
 
     function reminderPill(dateStr) {
       if (!dateStr) return '<span class="text-slate-400">—</span>';
-      const p = parseIsoDate(dateStr);
+      const diffDays = diffDaysFromToday(dateStr);
       const label = formatDateDMY(dateStr);
-      if (!p) return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${escapeHtml(label)}</span>`;
-      const diffDays = Math.round((p.date - REF_DATE) / 86400000);
+      if (diffDays === null) return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${escapeHtml(label)}</span>`;
       let cls = 'bg-slate-100 text-slate-700 border-slate-200';
       let tag = '';
       if (diffDays < 0) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; tag = ' · Due'; }
@@ -331,6 +464,118 @@
         remark: r['Future Track/Remark'] || '',
         brief: r['Content Brief for Writer'] || ''
       };
+    }
+
+    function getDeadlineAlerts() {
+      const alerts = [];
+      rows.forEach(r => {
+        const cutoffDiff = diffDaysFromToday(r.cutoff);
+        if (cutoffDiff !== null && cutoffDiff <= 7 && cutoffDiff >= -3) {
+          alerts.push({
+            row: r,
+            type: 'Cutoff',
+            diff: cutoffDiff,
+            dateStr: r.cutoff,
+            label: cutoffDiff < 0 ? `${Math.abs(cutoffDiff)}d overdue` : cutoffDiff === 0 ? 'Today' : `In ${cutoffDiff}d`
+          });
+        }
+        const regDiff = diffDaysFromToday(r.regEnd);
+        if (regDiff !== null && regDiff <= 7 && regDiff >= -3) {
+          alerts.push({
+            row: r,
+            type: 'Reg Deadline',
+            diff: regDiff,
+            dateStr: r.regEnd,
+            label: regDiff < 0 ? `${Math.abs(regDiff)}d overdue` : regDiff === 0 ? 'Today' : `In ${regDiff}d`
+          });
+        }
+      });
+      return alerts.sort((a, b) => a.diff - b.diff);
+    }
+
+    function renderDeadlineBanner() {
+      const alerts = getDeadlineAlerts();
+      const banner = document.getElementById('deadlineBanner');
+      const chips = document.getElementById('deadlineChips');
+      const badge = document.getElementById('deadlineCountBadge');
+
+      if (!alerts.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      badge.textContent = `${alerts.length} alert${alerts.length > 1 ? 's' : ''}`;
+      chips.innerHTML = alerts.slice(0, 12).map(a => {
+        const isOverdue = a.diff < 0;
+        const tone = isOverdue
+          ? 'bg-rose-600 text-white border-rose-700'
+          : a.type === 'Cutoff'
+            ? 'bg-amber-600 text-white border-amber-700'
+            : 'bg-orange-600 text-white border-orange-700';
+        return `<button onclick="openDrawer(${a.row.id})" class="alert-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border ${tone}">
+          <span>${escapeHtml(a.type)}: ${escapeHtml(a.row.name)}</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-white/20">${escapeHtml(formatDateDMY(a.dateStr))} · ${escapeHtml(a.label)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function findNearestExamRow() {
+      const today = getTodayUtc();
+      const upcoming = rows
+        .map(r => ({ r, p: parseIsoDate(r.examDate) }))
+        .filter(x => x.p && x.p.date >= today)
+        .sort((a, b) => a.p.date - b.p.date);
+      if (upcoming.length) return upcoming[0].r;
+
+      const byCutoff = rows
+        .map(r => ({ r, p: parseIsoDate(r.cutoff || r.regEnd) }))
+        .filter(x => x.p && x.p.date >= today)
+        .sort((a, b) => a.p.date - b.p.date);
+      return byCutoff[0]?.r || rows[0] || null;
+    }
+
+    function openSpotlight(force = false) {
+      const r = findNearestExamRow();
+      if (!r) return;
+      spotlightRow = r;
+
+      const diff = diffDaysFromToday(r.examDate);
+      document.getElementById('spotTitle').textContent = r.name || 'Upcoming Competition';
+      document.getElementById('spotMeta').textContent =
+        `${r.category || 'Olympiad'} • ${r.eligibility || 'All'} • Exam Date: ${formatDateDMY(r.examDate) || 'TBA'}`;
+      document.getElementById('spotCountdown').textContent =
+        diff === null ? 'TBA' : diff === 0 ? 'TODAY' : diff > 0 ? `${diff} days` : `${Math.abs(diff)}d ago`;
+      document.getElementById('spotCutoff').textContent = formatDateDMY(r.cutoff) || '—';
+      document.getElementById('spotFee').textContent = r.fee27MM || 'Pending';
+      document.getElementById('spotRegEnd').textContent = formatDateDMY(r.regEnd) || '—';
+      document.getElementById('spotFormat').textContent = r.venue || r.format || '—';
+      document.getElementById('spotBrief').textContent = r.brief || 'Full writer brief will be updated in the Exam Brief drawer.';
+
+      const spotGcal = document.getElementById('spotGcalLink');
+      const hasExam = Boolean(toGCalDate(r.examDate));
+      spotGcal.href = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
+      spotGcal.classList.toggle('opacity-40', !hasExam);
+      spotGcal.classList.toggle('pointer-events-none', !hasExam);
+
+      const todayKey = getTodayUtc().toISOString().slice(0, 10);
+      document.getElementById('hideSpotToday').checked = localStorage.getItem(SPOT_HIDE_KEY) === todayKey;
+
+      const modal = document.getElementById('spotlightModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (!force) spotlightShownThisSession = true;
+    }
+
+    function closeSpotlight() {
+      const todayKey = getTodayUtc().toISOString().slice(0, 10);
+      if (document.getElementById('hideSpotToday').checked) {
+        localStorage.setItem(SPOT_HIDE_KEY, todayKey);
+      } else if (localStorage.getItem(SPOT_HIDE_KEY) === todayKey) {
+        localStorage.removeItem(SPOT_HIDE_KEY);
+      }
+      const modal = document.getElementById('spotlightModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     async function loadData(force = false) {
@@ -387,19 +632,21 @@
     }
 
     function renderKPIs() {
+      const today = getTodayUtc();
+      const day30 = new Date(today.getTime() + DAY_30_OFFSET);
       const openCnt = rows.filter(r => r.status.toLowerCase() === 'open').length;
       const closingCnt = rows.filter(r => r.status.toLowerCase() === 'closing soon').length;
       const exams30 = rows.filter(r => {
         const p = parseIsoDate(r.examDate);
-        return p && p.date >= REF_DATE && p.date <= DAY_30;
+        return p && p.date >= today && p.date <= day30;
       }).length;
-      const pendingTasks = rows.reduce((sum, r) => sum + [r.emailDate, r.call1Date, r.call2Date].filter(Boolean).length, 0);
+      const urgentCnt = getDeadlineAlerts().length;
 
       document.getElementById('kpiTotal').textContent = rows.length;
       document.getElementById('kpiOpen').textContent = openCnt + closingCnt;
       document.getElementById('kpiOpenSub').textContent = `${openCnt} open · ${closingCnt} closing soon`;
       document.getElementById('kpiExams30').textContent = exams30;
-      document.getElementById('kpiPending').textContent = pendingTasks;
+      document.getElementById('kpiUrgent').textContent = urgentCnt;
     }
 
     function renderTable() {
@@ -411,9 +658,9 @@
         thead.innerHTML = `<tr>
           <th class="px-4 py-3">Competition</th>
           <th class="px-4 py-3">Exam Date</th>
+          <th class="px-4 py-3">Cutoff</th>
+          <th class="px-4 py-3">Reg Deadline</th>
           <th class="px-4 py-3">Email (Auto)</th>
-          <th class="px-4 py-3">1st Call</th>
-          <th class="px-4 py-3">2nd Call</th>
           <th class="px-4 py-3 text-right">Calendar</th>
         </tr>`;
         tbody.innerHTML = list.map(r => {
@@ -421,9 +668,9 @@
           return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
+            <td class="px-4 py-3">${reminderPill(r.cutoff)}</td>
+            <td class="px-4 py-3">${reminderPill(r.regEnd)}</td>
             <td class="px-4 py-3">${reminderPill(r.emailDate)}</td>
-            <td class="px-4 py-3">${reminderPill(r.call1Date)}</td>
-            <td class="px-4 py-3">${reminderPill(r.call2Date)}</td>
             <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
               ${r.examDate ? `<a href="${gcal}" target="_blank" rel="noopener" class="inline-flex px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">+ GCal</a>` : '—'}
             </td>
@@ -575,9 +822,23 @@
         ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200'
         : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
       populateFilters();
+      renderDeadlineBanner();
       renderKPIs();
       renderTable();
+
+      const todayKey = getTodayUtc().toISOString().slice(0, 10);
+      if (!spotlightShownThisSession && localStorage.getItem(SPOT_HIDE_KEY) !== todayKey) {
+        openSpotlight(false);
+      }
     }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, a[id^="gcal"], .alert-chip');
+      if (!target || target.disabled || target.classList.contains('pointer-events-none')) return;
+      target.classList.remove('btn-pop');
+      void target.offsetWidth;
+      target.classList.add('btn-pop');
+    });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -594,6 +855,17 @@
     ['searchInput', 'categoryFilter', 'statusFilter', 'eligibilityFilter'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTable);
       document.getElementById(id).addEventListener('change', renderTable);
+    });
+
+    document.getElementById('spotlightBtn').addEventListener('click', () => openSpotlight(true));
+    document.getElementById('closeSpotlight').addEventListener('click', closeSpotlight);
+    document.getElementById('spotlightModal').addEventListener('click', (e) => {
+      if (e.target.id === 'spotlightModal') closeSpotlight();
+    });
+    document.getElementById('spotOpenDrawerBtn').addEventListener('click', () => {
+      const id = spotlightRow?.id;
+      closeSpotlight();
+      if (id) openDrawer(id);
     });
 
     document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
