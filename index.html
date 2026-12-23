@@ -141,6 +141,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="soundToggleBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-medium transition">
+          🔊 Sound On
+        </button>
+        <button id="testSoundBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition">
+          🔔 Test Alert
+        </button>
         <button id="spotlightBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium transition">
           📣 Next Exam Notice
         </button>
@@ -159,17 +165,22 @@
       </div>
     </header>
 
-    <!-- Cutoff & Registration Deadline Alert Banner -->
+    <!-- Alert Banner (Cutoff, Reg Deadline, Auto Calls & Certificate Release) -->
     <section id="deadlineBanner" class="hidden bg-gradient-to-r from-amber-50 via-rose-50/70 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold">!</span>
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Deadline Alerts — Organizer Submission Cutoff &amp; Registration Deadline</h2>
-            <p class="text-xs text-slate-600">Showing deadlines due within 7 days or recently overdue. Click any chip to open its Exam Brief.</p>
+            <h2 class="text-sm font-bold text-slate-900">Live Alerts — Cutoff, Registration, Auto Calls &amp; Report/Certificate Release</h2>
+            <p class="text-xs text-slate-600">Due within 7 days (or overdue). Click any chip to open its Exam Brief.</p>
           </div>
         </div>
-        <span id="deadlineCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">0 alerts</span>
+        <div class="flex items-center gap-2">
+          <button id="replayAlertSoundBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold">
+            🔊 Play Sound
+          </button>
+          <span id="deadlineCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">0 alerts</span>
+        </div>
       </div>
       <div id="deadlineChips" class="flex flex-wrap gap-2"></div>
     </section>
@@ -189,19 +200,19 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-indigo-500">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exams Next 30 Days</p>
         <p id="kpiExams30" class="text-3xl font-bold text-indigo-600 mt-2">0</p>
-        <p class="text-xs text-slate-500 mt-1">23 December 2026 – 22 January 2027</p>
+        <p class="text-xs text-slate-500 mt-1">Next 30 days window</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-5 border-t-4 border-t-amber-500">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Urgent Cutoffs / Reg</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Alerts (≤ 7d)</p>
         <p id="kpiUrgent" class="text-3xl font-bold text-amber-600 mt-2">0</p>
-        <p class="text-xs text-slate-500 mt-1">Cutoff &amp; registration ≤ 7 days</p>
+        <p class="text-xs text-slate-500 mt-1">Cutoff, reg, calls &amp; release</p>
       </div>
     </section>
 
     <!-- Tabs -->
     <nav class="flex flex-wrap gap-2">
       <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm">Tracker</button>
-      <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders Queue</button>
+      <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders &amp; Calls</button>
       <button data-tab="fees" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Fees Comparison</button>
     </nav>
 
@@ -262,6 +273,9 @@
 
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1">
           <p><strong class="text-slate-900">Registration Deadline:</strong> <span id="spotRegEnd">—</span></p>
+          <p><strong class="text-slate-900">Auto Call (Email Day):</strong> <span id="spotAutoCall">—</span></p>
+          <p><strong class="text-slate-900">Exam Eve Call (-1d):</strong> <span id="spotEveCall">—</span></p>
+          <p><strong class="text-slate-900">Tentative Report/Cert Release (+30d):</strong> <span id="spotRelease">—</span></p>
           <p><strong class="text-slate-900">Format / Venue:</strong> <span id="spotFormat">—</span></p>
         </div>
 
@@ -326,7 +340,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Exam Details (EN)</h3>
         <div id="drawerCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"></div>
-        <div id="drawerReminders" class="grid grid-cols-3 gap-2 text-xs"></div>
+        <div id="drawerReminders" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
 
       <!-- Future Track Pill -->
@@ -366,6 +380,7 @@
     const AUTH_USER = 'moncontests';
     const AUTH_PASS = 'mon!@#26';
     const AUTH_KEY = 'mon_tracker_auth_v1';
+    const SOUND_KEY = 'mon_tracker_sound_v1';
 
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzsGvewDoiUL2fE8-0zaKv2-2XvUWOAwh1SU-d9kP271GzQknoDZLvUQ4csept0PhwMKg/exec';
     const STORAGE_KEY = 'mon_tracker_api_url_v1';
@@ -385,7 +400,48 @@
     let currentRow = null;
     let spotlightRow = null;
     let spotlightShownThisSession = false;
+    let soundPlayedThisSession = false;
     let appInitialized = false;
+    let audioCtx = null;
+
+    function isSoundEnabled() {
+      return localStorage.getItem(SOUND_KEY) !== '0';
+    }
+
+    function updateSoundBtn() {
+      const btn = document.getElementById('soundToggleBtn');
+      const on = isSoundEnabled();
+      btn.textContent = on ? '🔊 Sound On' : '🔇 Sound Off';
+      btn.className = on
+        ? 'px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-medium transition'
+        : 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 text-sm font-medium transition';
+    }
+
+    function playAlertChime(force = false) {
+      if (!force && !isSoundEnabled()) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = [659.25, 880, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.36);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.38);
+        });
+      } catch (_) {}
+    }
 
     function isAuthenticated() {
       return localStorage.getItem(AUTH_KEY) === '1' || sessionStorage.getItem(AUTH_KEY) === '1';
@@ -394,6 +450,7 @@
     function unlockApp() {
       document.getElementById('loginGate').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
+      updateSoundBtn();
       if (!appInitialized) {
         appInitialized = true;
         loadData(false);
@@ -438,6 +495,13 @@
       return { year, month, day, date: d };
     }
 
+    function addDaysIso(dateStr, days) {
+      const p = parseIsoDate(dateStr);
+      if (!p) return '';
+      const d = new Date(Date.UTC(p.year, p.month - 1, p.day + days));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+
     function diffDaysFromToday(dateStr) {
       const p = parseIsoDate(dateStr);
       if (!p) return null;
@@ -470,8 +534,11 @@
         `Eligibility: ${r.eligibility || '—'}`,
         `Registration Opens: ${formatDateDMY(r.regStart) || '—'}`,
         `Registration Closes: ${formatDateDMY(r.regEnd) || '—'}`,
-        `Organizer Submission Cutoff (School/Team Final Deadline): ${formatDateDMY(r.cutoff) || '—'}`,
-        `Reminder Email Date: ${formatDateDMY(r.emailDate) || '—'}`,
+        `Organizer Submission Cutoff: ${formatDateDMY(r.cutoff) || '—'}`,
+        `Exam Info Email: ${formatDateDMY(r.emailDate) || '—'}`,
+        `Auto Call Date (Email Day): ${formatDateDMY(r.autoCallDate) || '—'}`,
+        `Exam Eve Call (-1d): ${formatDateDMY(r.eveCallDate) || '—'}`,
+        `Tentative Report/Cert Release (+30d): ${formatDateDMY(r.releaseDate) || '—'}`,
         `2027 Fee (Myanmar): ${r.fee27MM || 'Pending'}`,
         `Next Step / Track: ${r.remark || '—'}`,
         '',
@@ -520,6 +587,12 @@
     }
 
     function mapRow(r, i) {
+      const examDate = r['Exam Date'] || '';
+      const emailDate = r['Exam Info Email (Auto)'] || '';
+      const autoCallDate = r['Auto Call Date (Auto)'] || emailDate || '';
+      const eveCallDate = r['Exam Eve Call (Auto)'] || (examDate ? addDaysIso(examDate, -1) : '');
+      const releaseDate = r['Tentative Release Date (Auto)'] || (examDate ? addDaysIso(examDate, 30) : '');
+
       return {
         id: i + 1,
         rowNum: r._row || i + 2,
@@ -530,8 +603,11 @@
         regStart: r['Actual Reg Start (Manual)'] || r['Registration Start (Auto)'] || '',
         regEnd: r['Actual Reg Deadline (Manual)'] || r['Registration Deadline (Auto)'] || '',
         cutoff: r['Organizer Submission Cutoff'] || '',
-        examDate: r['Exam Date'] || '',
-        emailDate: r['Exam Info Email (Auto)'] || '',
+        examDate,
+        emailDate,
+        autoCallDate,
+        eveCallDate,
+        releaseDate,
         call1Date: r['1st Remind Call (Auto)'] || '',
         call2Date: r['2nd Remind Call (Auto)'] || '',
         format: r['Location/Format'] || '',
@@ -547,28 +623,30 @@
 
     function getDeadlineAlerts() {
       const alerts = [];
+      const watchFields = [
+        { key: 'cutoff', type: 'Cutoff' },
+        { key: 'regEnd', type: 'Reg Deadline' },
+        { key: 'autoCallDate', type: 'Auto Call' },
+        { key: 'eveCallDate', type: 'Eve Call (-1d)' },
+        { key: 'releaseDate', type: 'Report/Cert Release' }
+      ];
+
       rows.forEach(r => {
-        const cutoffDiff = diffDaysFromToday(r.cutoff);
-        if (cutoffDiff !== null && cutoffDiff <= 7 && cutoffDiff >= -3) {
-          alerts.push({
-            row: r,
-            type: 'Cutoff',
-            diff: cutoffDiff,
-            dateStr: r.cutoff,
-            label: cutoffDiff < 0 ? `${Math.abs(cutoffDiff)}d overdue` : cutoffDiff === 0 ? 'Today' : `In ${cutoffDiff}d`
-          });
-        }
-        const regDiff = diffDaysFromToday(r.regEnd);
-        if (regDiff !== null && regDiff <= 7 && regDiff >= -3) {
-          alerts.push({
-            row: r,
-            type: 'Reg Deadline',
-            diff: regDiff,
-            dateStr: r.regEnd,
-            label: regDiff < 0 ? `${Math.abs(regDiff)}d overdue` : regDiff === 0 ? 'Today' : `In ${regDiff}d`
-          });
-        }
+        watchFields.forEach(f => {
+          const dateStr = r[f.key];
+          const diff = diffDaysFromToday(dateStr);
+          if (diff !== null && diff <= 7 && diff >= -3) {
+            alerts.push({
+              row: r,
+              type: f.type,
+              diff,
+              dateStr,
+              label: diff < 0 ? `${Math.abs(diff)}d overdue` : diff === 0 ? 'Today' : `In ${diff}d`
+            });
+          }
+        });
       });
+
       return alerts.sort((a, b) => a.diff - b.diff);
     }
 
@@ -582,20 +660,27 @@
         banner.classList.add('hidden');
         return;
       }
+
       banner.classList.remove('hidden');
       badge.textContent = `${alerts.length} alert${alerts.length > 1 ? 's' : ''}`;
-      chips.innerHTML = alerts.slice(0, 12).map(a => {
-        const isOverdue = a.diff < 0;
-        const tone = isOverdue
+      chips.innerHTML = alerts.slice(0, 14).map(a => {
+        const tone = a.diff < 0
           ? 'bg-rose-600 text-white border-rose-700'
-          : a.type === 'Cutoff'
-            ? 'bg-amber-600 text-white border-amber-700'
-            : 'bg-orange-600 text-white border-orange-700';
+          : a.type.includes('Call')
+            ? 'bg-indigo-600 text-white border-indigo-700'
+            : a.type.includes('Release')
+              ? 'bg-emerald-600 text-white border-emerald-700'
+              : 'bg-amber-600 text-white border-amber-700';
         return `<button onclick="openDrawer(${a.row.id})" class="alert-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border ${tone}">
           <span>${escapeHtml(a.type)}: ${escapeHtml(a.row.name)}</span>
           <span class="px-1.5 py-0.5 rounded-md bg-white/20">${escapeHtml(formatDateDMY(a.dateStr))} · ${escapeHtml(a.label)}</span>
         </button>`;
       }).join('');
+
+      if (!soundPlayedThisSession) {
+        soundPlayedThisSession = true;
+        playAlertChime(false);
+      }
     }
 
     function findNearestExamRow() {
@@ -627,6 +712,9 @@
       document.getElementById('spotCutoff').textContent = formatDateDMY(r.cutoff) || '—';
       document.getElementById('spotFee').textContent = r.fee27MM || 'Pending';
       document.getElementById('spotRegEnd').textContent = formatDateDMY(r.regEnd) || '—';
+      document.getElementById('spotAutoCall').textContent = formatDateDMY(r.autoCallDate) || '—';
+      document.getElementById('spotEveCall').textContent = formatDateDMY(r.eveCallDate) || '—';
+      document.getElementById('spotRelease').textContent = formatDateDMY(r.releaseDate) || '—';
       document.getElementById('spotFormat').textContent = r.venue || r.format || '—';
       document.getElementById('spotBrief').textContent = r.brief || 'Full writer brief will be updated in the Exam Brief drawer.';
 
@@ -737,9 +825,9 @@
         thead.innerHTML = `<tr>
           <th class="px-4 py-3">Competition</th>
           <th class="px-4 py-3">Exam Date</th>
-          <th class="px-4 py-3">Cutoff</th>
-          <th class="px-4 py-3">Reg Deadline</th>
-          <th class="px-4 py-3">Email (Auto)</th>
+          <th class="px-4 py-3">Auto Call (Email Day)</th>
+          <th class="px-4 py-3">Eve Call (-1d)</th>
+          <th class="px-4 py-3">Report/Cert Release (+30d)</th>
           <th class="px-4 py-3 text-right">Calendar</th>
         </tr>`;
         tbody.innerHTML = list.map(r => {
@@ -747,9 +835,9 @@
           return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
-            <td class="px-4 py-3">${reminderPill(r.cutoff)}</td>
-            <td class="px-4 py-3">${reminderPill(r.regEnd)}</td>
-            <td class="px-4 py-3">${reminderPill(r.emailDate)}</td>
+            <td class="px-4 py-3">${reminderPill(r.autoCallDate)}</td>
+            <td class="px-4 py-3">${reminderPill(r.eveCallDate)}</td>
+            <td class="px-4 py-3">${reminderPill(r.releaseDate)}</td>
             <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
               ${r.examDate ? `<a href="${gcal}" target="_blank" rel="noopener" class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">+ GCal</a>` : '—'}
             </td>
@@ -778,6 +866,7 @@
           <th class="px-4 py-3">Eligibility</th>
           <th class="px-4 py-3">Status</th>
           <th class="px-4 py-3">Exam Date</th>
+          <th class="px-4 py-3">Report/Cert (+30d)</th>
           <th class="px-4 py-3">Brief</th>
         </tr>`;
         tbody.innerHTML = list.map(r => `
@@ -787,6 +876,7 @@
             <td class="px-4 py-3">${escapeHtml(r.eligibility)}</td>
             <td class="px-4 py-3"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
             <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
+            <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.releaseDate) || '—')}</td>
             <td class="px-4 py-3 text-xs text-indigo-600 font-semibold whitespace-nowrap">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
           </tr>`).join('');
       }
@@ -838,8 +928,9 @@
 
       document.getElementById('drawerReminders').innerHTML = `
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Registration</span><b>${escapeHtml(formatDateDMY(r.regStart) || '—')} → ${escapeHtml(formatDateDMY(r.regEnd) || '—')}</b></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Reminder Email</span><b>${escapeHtml(formatDateDMY(r.emailDate) || '—')}</b></div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Eligibility</span><b>${escapeHtml(r.eligibility || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Auto Call (Email Day)</span><b>${escapeHtml(formatDateDMY(r.autoCallDate) || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Exam Eve Call (-1d)</span><b>${escapeHtml(formatDateDMY(r.eveCallDate) || '—')}</b></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="text-slate-500 block">Tentative Report/Cert Release (+30d)</span><b>${escapeHtml(formatDateDMY(r.releaseDate) || '—')}</b></div>
       `;
 
       const ftBox = document.getElementById('futureTrackBox');
@@ -863,11 +954,11 @@
     function downloadIcs(r) {
       const desc = buildCalDetails(r).replace(/\n/g, '\\n');
       const events = [
-        { date: r.emailDate, label: `MON Email Reminder: ${r.name}` },
-        { date: r.call1Date, label: `MON 1st Call: ${r.name}` },
-        { date: r.call2Date, label: `MON 2nd Call: ${r.name}` },
+        { date: r.autoCallDate, label: `MON Auto Call (Email Day): ${r.name}` },
+        { date: r.eveCallDate, label: `MON Exam Eve Call (-1d): ${r.name}` },
         { date: r.cutoff, label: `MON Organizer Submission Cutoff: ${r.name}` },
-        { date: r.examDate, label: `MON Exam: ${r.name}` }
+        { date: r.examDate, label: `MON Exam: ${r.name}` },
+        { date: r.releaseDate, label: `MON Report/Cert Release (+30d): ${r.name}` }
       ].filter(e => toGCalDate(e.date));
 
       if (!events.length) return;
@@ -923,12 +1014,22 @@
         }
         document.getElementById('loginError').classList.add('hidden');
         unlockApp();
+        playAlertChime(false);
       } else {
         document.getElementById('loginError').classList.remove('hidden');
       }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', lockApp);
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      const next = !isSoundEnabled();
+      localStorage.setItem(SOUND_KEY, next ? '1' : '0');
+      updateSoundBtn();
+      if (next) playAlertChime(true);
+    });
+    document.getElementById('testSoundBtn').addEventListener('click', () => playAlertChime(true));
+    document.getElementById('replayAlertSoundBtn').addEventListener('click', () => playAlertChime(true));
 
     document.addEventListener('click', (e) => {
       const target = e.target.closest('button, a[id^="gcal"], .alert-chip');
@@ -985,7 +1086,8 @@
         `*${r.name}* (${r.eligibility || '—'})`,
         `Exam: ${formatDateDMY(r.examDate) || 'TBA'} (${r.format || '—'})`,
         `Reg: ${formatDateDMY(r.regStart) || '—'} → ${formatDateDMY(r.regEnd) || '—'}`,
-        `Organizer Submission Cutoff: ${formatDateDMY(r.cutoff) || '—'} | Email: ${formatDateDMY(r.emailDate) || '—'}`,
+        `Cutoff: ${formatDateDMY(r.cutoff) || '—'} | Auto Call: ${formatDateDMY(r.autoCallDate) || '—'} | Eve Call: ${formatDateDMY(r.eveCallDate) || '—'}`,
+        `Report/Cert Release (+30d): ${formatDateDMY(r.releaseDate) || '—'}`,
         `2027 Fee (Myanmar): ${r.fee27MM}`,
         r.remark ? `Next Track: ${r.remark}` : ''
       ].filter(Boolean).join('\n');
@@ -996,7 +1098,7 @@
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const list = getFilteredRows();
-      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Reg Start','Reg End','Organizer Submission Cutoff','Email Auto','2027 Myanmar','2027 ASEEDER'];
+      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Auto Call','Eve Call (-1d)','Report/Cert Release (+30d)','Reg Start','Reg End','Cutoff','2027 Myanmar','2027 ASEEDER'];
       const csv = [
         headers.join(','),
         ...list.map(r => [
@@ -1005,10 +1107,12 @@
           r.eligibility,
           r.status,
           formatDateDMY(r.examDate),
+          formatDateDMY(r.autoCallDate),
+          formatDateDMY(r.eveCallDate),
+          formatDateDMY(r.releaseDate),
           formatDateDMY(r.regStart),
           formatDateDMY(r.regEnd),
           formatDateDMY(r.cutoff),
-          formatDateDMY(r.emailDate),
           r.fee27MM,
           r.fee27AS
         ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
