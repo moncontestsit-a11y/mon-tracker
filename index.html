@@ -22,6 +22,17 @@
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif; }
 
+    table th,
+    table td {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    table td span,
+    table td a {
+      white-space: nowrap;
+    }
+
     button,
     a[id^="gcal"],
     .alert-chip {
@@ -72,7 +83,43 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+  <!-- Login Gate -->
+  <div id="loginGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <form id="loginForm" class="modal-pop bg-white border border-slate-200 rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">MON</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">MON Competitions Tracker</h1>
+          <p class="text-xs text-slate-500">Sign in to access 2026–2027 master data</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="loginUser" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+          <input id="loginUser" type="text" autocomplete="username" required placeholder="Enter username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="loginError" class="hidden text-xs font-medium text-rose-600">Username သို့မဟုတ် Password မှားနေပါတယ်။</p>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+        <input id="rememberLogin" type="checkbox" checked class="rounded border-slate-300" />
+        Remember session on this browser
+      </label>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+        Sign In →
+      </button>
+    </form>
+  </div>
+
+  <div id="appShell" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
     <!-- Header -->
     <header class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3.5">
@@ -105,6 +152,9 @@
         </button>
         <button id="exportBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition">
           ↓ Export CSV
+        </button>
+        <button id="logoutBtn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-medium transition">
+          Sign Out
         </button>
       </div>
     </header>
@@ -313,6 +363,10 @@
   </div>
 
   <script>
+    const AUTH_USER = 'moncontests';
+    const AUTH_PASS = 'mon!@#26';
+    const AUTH_KEY = 'mon_tracker_auth_v1';
+
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzsGvewDoiUL2fE8-0zaKv2-2XvUWOAwh1SU-d9kP271GzQknoDZLvUQ4csept0PhwMKg/exec';
     const STORAGE_KEY = 'mon_tracker_api_url_v1';
     const CACHE_KEY = 'mon_tracker_cache_v1';
@@ -331,6 +385,31 @@
     let currentRow = null;
     let spotlightRow = null;
     let spotlightShownThisSession = false;
+    let appInitialized = false;
+
+    function isAuthenticated() {
+      return localStorage.getItem(AUTH_KEY) === '1' || sessionStorage.getItem(AUTH_KEY) === '1';
+    }
+
+    function unlockApp() {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      if (!appInitialized) {
+        appInitialized = true;
+        loadData(false);
+      }
+    }
+
+    function lockApp() {
+      localStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('drawer').classList.add('hidden');
+      closeSpotlight();
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginGate').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+    }
 
     function getTodayUtc() {
       const now = new Date();
@@ -425,13 +504,13 @@
       if (!dateStr) return '<span class="text-slate-400">—</span>';
       const diffDays = diffDaysFromToday(dateStr);
       const label = formatDateDMY(dateStr);
-      if (diffDays === null) return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${escapeHtml(label)}</span>`;
+      if (diffDays === null) return `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-700 border-slate-200">${escapeHtml(label)}</span>`;
       let cls = 'bg-slate-100 text-slate-700 border-slate-200';
       let tag = '';
       if (diffDays < 0) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; tag = ' · Due'; }
       else if (diffDays <= 7) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; tag = ' · Soon'; }
       else { cls = 'bg-sky-50 text-sky-700 border-sky-200'; }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(label)}${tag}</span>`;
+      return `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(label)}${tag}</span>`;
     }
 
     function getApiUrl() {
@@ -672,7 +751,7 @@
             <td class="px-4 py-3">${reminderPill(r.regEnd)}</td>
             <td class="px-4 py-3">${reminderPill(r.emailDate)}</td>
             <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
-              ${r.examDate ? `<a href="${gcal}" target="_blank" rel="noopener" class="inline-flex px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">+ GCal</a>` : '—'}
+              ${r.examDate ? `<a href="${gcal}" target="_blank" rel="noopener" class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">+ GCal</a>` : '—'}
             </td>
           </tr>`;
         }).join('');
@@ -680,7 +759,7 @@
         thead.innerHTML = `<tr>
           <th class="px-4 py-3">Competition</th>
           <th class="px-4 py-3">2026 Myanmar</th>
-          <th class="px-4 py-3">2027 Myanmar</th>
+          <th class="px-4 py-3">2027 Myanmar Fee</th>
           <th class="px-4 py-3">2026 ASEEDER</th>
           <th class="px-4 py-3">2027 ASEEDER Fee</th>
         </tr>`;
@@ -688,7 +767,7 @@
           <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="px-4 py-3">${escapeHtml(r.fee26MM)}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(r.fee27MM)}</span></td>
+            <td class="px-4 py-3"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(r.fee27MM)}</span></td>
             <td class="px-4 py-3">${escapeHtml(r.fee26AS)}</td>
             <td class="px-4 py-3 font-semibold text-indigo-700">${escapeHtml(r.fee27AS)}</td>
           </tr>`).join('');
@@ -706,9 +785,9 @@
             <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="px-4 py-3">${escapeHtml(r.category)}</td>
             <td class="px-4 py-3">${escapeHtml(r.eligibility)}</td>
-            <td class="px-4 py-3"><span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
+            <td class="px-4 py-3"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
             <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
-            <td class="px-4 py-3 text-xs text-indigo-600 font-semibold">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
+            <td class="px-4 py-3 text-xs text-indigo-600 font-semibold whitespace-nowrap">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
           </tr>`).join('');
       }
     }
@@ -832,6 +911,25 @@
       }
     }
 
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        if (document.getElementById('rememberLogin').checked) {
+          localStorage.setItem(AUTH_KEY, '1');
+        } else {
+          sessionStorage.setItem(AUTH_KEY, '1');
+        }
+        document.getElementById('loginError').classList.add('hidden');
+        unlockApp();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', lockApp);
+
     document.addEventListener('click', (e) => {
       const target = e.target.closest('button, a[id^="gcal"], .alert-chip');
       if (!target || target.disabled || target.classList.contains('pointer-events-none')) return;
@@ -945,7 +1043,9 @@
       loadData(true);
     });
 
-    loadData(false);
+    if (isAuthenticated()) {
+      unlockApp();
+    }
   </script>
 </body>
 </html>
