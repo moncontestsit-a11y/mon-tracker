@@ -209,11 +209,16 @@
       </div>
     </section>
 
-    <!-- Tabs -->
-    <nav class="flex flex-wrap gap-2">
-      <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm">Tracker</button>
-      <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders &amp; Calls</button>
-      <button data-tab="fees" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Fees Comparison</button>
+    <!-- Tabs & FB Campaign Toggle -->
+    <nav class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-2">
+        <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm">Tracker</button>
+        <button data-tab="reminders" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Reminders &amp; Calls</button>
+        <button data-tab="fees" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Fees Comparison</button>
+      </div>
+      <button id="fbOnlyBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-fuchsia-700 border border-fuchsia-300 hover:bg-fuchsia-50">
+        📣 FB Campaigns Only (<span id="fbCount">0</span>)
+      </button>
     </nav>
 
     <!-- Filters -->
@@ -397,6 +402,7 @@
 
     let rows = [];
     let activeTab = 'tracker';
+    let fbOnly = false;
     let currentRow = null;
     let spotlightRow = null;
     let spotlightShownThisSession = false;
@@ -528,10 +534,17 @@
       return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
     }
 
+    function isFbCampaignMultiGrade(r) {
+      const txt = `${r['Eligibility'] || ''} ${r['Campaign Tag'] || ''}`.toUpperCase();
+      if (txt.includes('FB CAMPAIGN')) return true;
+      return /\bG\s*1\s*(-|–|TO)\s*(8|9|10|11|12)\b/.test(txt);
+    }
+
     function buildCalDetails(r) {
       return [
         `Exam Date: ${formatDateDMY(r.examDate) || 'TBA'}`,
         `Eligibility: ${r.eligibility || '—'}`,
+        r.isFbCampaign ? 'Campaign Tag: 📣 FB Campaign (Multi-Grade)' : '',
         `Registration Opens: ${formatDateDMY(r.regStart) || '—'}`,
         `Registration Closes: ${formatDateDMY(r.regEnd) || '—'}`,
         `Organizer Submission Cutoff: ${formatDateDMY(r.cutoff) || '—'}`,
@@ -544,7 +557,7 @@
         '',
         'Competition Brief:',
         r.brief || 'No brief available yet.'
-      ].join('\n');
+      ].filter(Boolean).join('\n');
     }
 
     function buildGCalUrl(title, dateStr, details, location) {
@@ -599,6 +612,8 @@
         category: r['Category'] || '',
         name: r['Competition Name'] || '',
         eligibility: r['Eligibility'] || '',
+        campaignTag: r['Campaign Tag'] || '',
+        isFbCampaign: isFbCampaignMultiGrade(r),
         status: r['Status'] || '',
         regStart: r['Actual Reg Start (Manual)'] || r['Registration Start (Auto)'] || '',
         regEnd: r['Actual Reg Deadline (Manual)'] || r['Registration Deadline (Auto)'] || '',
@@ -790,10 +805,11 @@
       const st = document.getElementById('statusFilter').value;
       const el = document.getElementById('eligibilityFilter').value;
       return rows.filter(r => {
+        if (fbOnly && !r.isFbCampaign) return false;
         if (cat && r.category !== cat) return false;
         if (st && r.status !== st) return false;
         if (el && r.eligibility !== el) return false;
-        if (q && !`${r.name} ${r.category} ${r.eligibility} ${r.format} ${r.brief}`.toLowerCase().includes(q)) return false;
+        if (q && !`${r.name} ${r.category} ${r.eligibility} ${r.campaignTag} ${r.format} ${r.brief}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -808,12 +824,14 @@
         return p && p.date >= today && p.date <= day30;
       }).length;
       const urgentCnt = getDeadlineAlerts().length;
+      const fbCnt = rows.filter(r => r.isFbCampaign).length;
 
       document.getElementById('kpiTotal').textContent = rows.length;
       document.getElementById('kpiOpen').textContent = openCnt + closingCnt;
       document.getElementById('kpiOpenSub').textContent = `${openCnt} open · ${closingCnt} closing soon`;
       document.getElementById('kpiExams30').textContent = exams30;
       document.getElementById('kpiUrgent').textContent = urgentCnt;
+      document.getElementById('fbCount').textContent = fbCnt;
     }
 
     function renderTable() {
@@ -832,8 +850,14 @@
         </tr>`;
         tbody.innerHTML = list.map(r => {
           const gcal = buildGCalUrl(`MON Exam: ${r.name}`, r.examDate, buildCalDetails(r), r.venue || r.format);
-          return `<tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+          const rowCls = r.isFbCampaign
+            ? 'bg-pink-50/80 hover:bg-pink-100/80 border-l-4 border-l-fuchsia-600 cursor-pointer'
+            : 'hover:bg-indigo-50/50 cursor-pointer';
+          const badge = r.isFbCampaign
+            ? `<span class="ml-2 inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-600 text-white shadow-sm">📣 FB Campaign</span>`
+            : '';
+          return `<tr onclick="openDrawer(${r.id})" class="${rowCls}">
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}${badge}</td>
             <td class="px-4 py-3 font-medium text-indigo-700">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
             <td class="px-4 py-3">${reminderPill(r.autoCallDate)}</td>
             <td class="px-4 py-3">${reminderPill(r.eveCallDate)}</td>
@@ -851,14 +875,21 @@
           <th class="px-4 py-3">2026 ASEEDER</th>
           <th class="px-4 py-3">2027 ASEEDER Fee</th>
         </tr>`;
-        tbody.innerHTML = list.map(r => `
-          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+        tbody.innerHTML = list.map(r => {
+          const rowCls = r.isFbCampaign
+            ? 'bg-pink-50/80 hover:bg-pink-100/80 border-l-4 border-l-fuchsia-600 cursor-pointer'
+            : 'hover:bg-indigo-50/50 cursor-pointer';
+          const badge = r.isFbCampaign
+            ? `<span class="ml-2 inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-600 text-white shadow-sm">📣 FB Campaign</span>`
+            : '';
+          return `<tr onclick="openDrawer(${r.id})" class="${rowCls}">
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}${badge}</td>
             <td class="px-4 py-3">${escapeHtml(r.fee26MM)}</td>
             <td class="px-4 py-3"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(r.fee27MM)}</span></td>
             <td class="px-4 py-3">${escapeHtml(r.fee26AS)}</td>
             <td class="px-4 py-3 font-semibold text-indigo-700">${escapeHtml(r.fee27AS)}</td>
-          </tr>`).join('');
+          </tr>`;
+        }).join('');
       } else {
         thead.innerHTML = `<tr>
           <th class="px-4 py-3">Competition</th>
@@ -869,16 +900,23 @@
           <th class="px-4 py-3">Report/Cert (+30d)</th>
           <th class="px-4 py-3">Brief</th>
         </tr>`;
-        tbody.innerHTML = list.map(r => `
-          <tr onclick="openDrawer(${r.id})" class="hover:bg-indigo-50/50 cursor-pointer">
-            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+        tbody.innerHTML = list.map(r => {
+          const rowCls = r.isFbCampaign
+            ? 'bg-pink-50/80 hover:bg-pink-100/80 border-l-4 border-l-fuchsia-600 cursor-pointer'
+            : 'hover:bg-indigo-50/50 cursor-pointer';
+          const badge = r.isFbCampaign
+            ? `<span class="ml-2 inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-600 text-white shadow-sm">📣 FB Campaign</span>`
+            : '';
+          return `<tr onclick="openDrawer(${r.id})" class="${rowCls}">
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}${badge}</td>
             <td class="px-4 py-3">${escapeHtml(r.category)}</td>
-            <td class="px-4 py-3">${escapeHtml(r.eligibility)}</td>
+            <td class="px-4 py-3 font-medium ${r.isFbCampaign ? 'text-fuchsia-800' : ''}">${escapeHtml(r.eligibility)}</td>
             <td class="px-4 py-3"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadge(r.status)}">${escapeHtml(r.status || '—')}</span></td>
             <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.examDate) || '—')}</td>
             <td class="px-4 py-3">${escapeHtml(formatDateDMY(r.releaseDate) || '—')}</td>
             <td class="px-4 py-3 text-xs text-indigo-600 font-semibold whitespace-nowrap">${r.brief ? 'Exam Brief →' : 'Details →'}</td>
-          </tr>`).join('');
+          </tr>`;
+        }).join('');
       }
     }
 
@@ -887,7 +925,8 @@
       if (!r) return;
       currentRow = r;
 
-      document.getElementById('drawerCategory').textContent = `${r.category || 'Olympiad'} • ${r.eligibility || 'All'}`;
+      const fbSuffix = r.isFbCampaign ? ' • 📣 FB Campaign (Multi-Grade)' : '';
+      document.getElementById('drawerCategory').textContent = `${r.category || 'Olympiad'} • ${r.eligibility || 'All'}${fbSuffix}`;
       document.getElementById('drawerTitle').textContent = r.name;
 
       const examLink = document.getElementById('gcalExamLink');
@@ -1031,6 +1070,14 @@
     document.getElementById('testSoundBtn').addEventListener('click', () => playAlertChime(true));
     document.getElementById('replayAlertSoundBtn').addEventListener('click', () => playAlertChime(true));
 
+    document.getElementById('fbOnlyBtn').addEventListener('click', (e) => {
+      fbOnly = !fbOnly;
+      e.currentTarget.className = fbOnly
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-fuchsia-600 text-white shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-medium bg-white text-fuchsia-700 border border-fuchsia-300 hover:bg-fuchsia-50';
+      renderTable();
+    });
+
     document.addEventListener('click', (e) => {
       const target = e.target.closest('button, a[id^="gcal"], .alert-chip');
       if (!target || target.disabled || target.classList.contains('pointer-events-none')) return;
@@ -1083,7 +1130,7 @@
       if (!currentRow) return;
       const r = currentRow;
       const msg = [
-        `*${r.name}* (${r.eligibility || '—'})`,
+        `*${r.name}* (${r.eligibility || '—'}${r.isFbCampaign ? ' · 📣 FB Campaign' : ''})`,
         `Exam: ${formatDateDMY(r.examDate) || 'TBA'} (${r.format || '—'})`,
         `Reg: ${formatDateDMY(r.regStart) || '—'} → ${formatDateDMY(r.regEnd) || '—'}`,
         `Cutoff: ${formatDateDMY(r.cutoff) || '—'} | Auto Call: ${formatDateDMY(r.autoCallDate) || '—'} | Eve Call: ${formatDateDMY(r.eveCallDate) || '—'}`,
@@ -1098,12 +1145,13 @@
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const list = getFilteredRows();
-      const headers = ['Category','Competition Name','Eligibility','Status','Exam Date','Auto Call','Eve Call (-1d)','Report/Cert Release (+30d)','Reg Start','Reg End','Cutoff','2027 Myanmar','2027 ASEEDER'];
+      const headers = ['Category','Competition Name','Campaign Tag','Eligibility','Status','Exam Date','Auto Call','Eve Call (-1d)','Report/Cert Release (+30d)','Reg Start','Reg End','Cutoff','2027 Myanmar','2027 ASEEDER'];
       const csv = [
         headers.join(','),
         ...list.map(r => [
           r.category,
           r.name,
+          r.isFbCampaign ? 'FB Campaign (Multi-Grade)' : '',
           r.eligibility,
           r.status,
           formatDateDMY(r.examDate),
